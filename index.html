@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>离线记事本</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://unpkg.com/dexie@4/dist/dexie.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, sans-serif; background: #111827; color: #f9fafb; padding: env(safe-area-inset-top) 16px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #374151; }
+    h1 { font-size: 18px; margin: 0; }
+    button, .btn { background: #2563eb; color: white; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+    textarea { width: 100%; min-height: 80px; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: white; padding: 10px; margin-top: 16px; font-size: 16px; }
+    .card { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .card p { margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
+    .card small { color: #9ca3af; font-size: 12px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .card-actions button { background: #374151; padding: 6px 10px; font-size: 13px; }
+    .empty { color: #9ca3af; text-align: center; padding: 30px 0; }
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 10px 14px; border-radius: 999px; font-size: 14px; opacity: 0; transition: 0.2s; pointer-events: none; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>离线记事本</h1>
+    <div style="display:flex;gap:8px;">
+      <button id="exportBtn">导出</button>
+      <label class="btn">导入<input id="importInput" type="file" accept=".json" hidden></label>
+    </div>
+  </header>
+  <main>
+    <form id="noteForm">
+      <textarea id="noteText" placeholder="写点什么..."></textarea>
+      <button id="submitBtn" type="submit" style="margin-top:10px;width:100%;">保存</button>
+    </form>
+    <div id="list"></div>
+  </main>
+  <div id="toast"></div>
+
+  <script>
+    // 1. 动态注入 manifest 和图标，不用单独建文件
+    const manifest = {
+      name: "离线记事本", short_name: "记事本", start_url: "./", display: "standalone",
+      background_color: "#111827", theme_color: "#111827",
+      icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232563eb'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>记</text></svg>", sizes: "512x512", type: "image/svg+xml" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(link);
+
+    // 2. 动态注入 Service Worker 脚本，不用单独建 sw.js
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE = 'offline-notes-v1';
+        self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']))); self.skipWaiting(); });
+        self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
+        self.addEventListener('fetch', e => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+            return res;
+          }).catch(() => caches.match('./index.html'))));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(console.error);
+    }
+
+    // 3. IndexedDB 逻辑（Dexie）
+    const db = new Dexie('OfflineNotesDB');
+    db.version(1).stores({ notes: '++id, createdAt, updatedAt' });
+    const noteForm = document.getElementById('noteForm'), noteText = document.getElementById('noteText'), submitBtn = document.getElementById('submitBtn'), list = document.getElementById('list'), exportBtn = document.getElementById('exportBtn'), importInput = document.getElementById('importInput'), toastEl = document.getElementById('toast');
+    let editingId = null;
+
+    function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800); }
+
+    async function render() {
+      const notes = await db.notes.orderBy('createdAt').reverse().toArray();
+      list.innerHTML = '';
+      if (!notes.length) { list.innerHTML = '<p class="empty">还没有笔记</p>'; return; }
+      for (const note of notes) {
+        const card = document.createElement('div'); card.className = 'card';
+        card.innerHTML = `<p>${note.text.replace(/</g, '&lt;')}</p><small>${new Date(note.updatedAt).toLocaleString()}</small>`;
+        const actions = document.createElement('div'); actions.className = 'card-actions';
+        const editBtn = document.createElement('button'); editBtn.textContent = '编辑';
+        editBtn.onclick = () => { editingId = note.id; noteText.value = note.text; submitBtn.textContent = '更新'; noteText.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        const delBtn = document.createElement('button'); delBtn.textContent = '删除';
+        delBtn.onclick = async () => { if (!confirm('删除？')) return; await db.notes.delete(note.id); if (editingId === note.id) { editingId = null; noteText.value = ''; submitBtn.textContent = '保存'; } toast('已删除'); await render(); };
+        actions.appendChild(editBtn); actions.appendChild(delBtn); card.appendChild(actions); list.appendChild(card);
+      }
+    }
+
+    noteForm.addEventListener('submit', async e => {
+      e.preventDefault(); const text = noteText.value.trim(); if (!text) return toast('写点内容');
+      const now = Date.now();
+      if (editingId) { await db.notes.update(editingId, { text, updatedAt: now }); toast('已更新'); }
+      else { await db.notes.add({ text, createdAt: now, updatedAt: now }); toast('已保存'); }
+      editingId = null; noteText.value = ''; submitBtn.textContent = '保存'; await render();
+    });
+
+    exportBtn.onclick = async () => {
+      const notes = await db.notes.toArray();
+      const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), notes }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `notes-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href); toast('已导出');
+    };
+
+    importInput.onchange = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (!Array.isArray(backup.notes)) throw new Error('格式不对');
+        if (!confirm('清空并恢复？')) { e.target.value = ''; return; }
+        const rows = backup.notes.map(n => ({ ...(n.id != null ? { id: n.id } : {}), text: String(n.text || ''), createdAt: n.createdAt || Date.now(), updatedAt: n.updatedAt || Date.now() }));
+        await db.notes.clear(); await db.notes.bulkAdd(rows); editingId = null; noteText.value = ''; submitBtn.textContent = '保存'; await render(); toast('已恢复 ' + rows.length + ' 条');
+      } catch (err) { toast('失败：' + err.message); }
+      e.target.value = '';
+    };
+
+    if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+    render();
+  </script>
+</body>
+</html>
