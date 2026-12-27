@@ -29,11 +29,6 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .add-tile{background:#111;border:1px dashed #3a3a3c;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8e8e93;gap:6px}
 .add-plus{font-size:34px;font-weight:300;line-height:1}
 .add-txt{font-size:12px}
-#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
-#empty .big{font-size:60px;margin-bottom:16px}
-#empty h2{font-size:19px;margin-bottom:8px}
-#empty p{color:var(--text2);font-size:14px;line-height:1.6;margin-bottom:24px}
-#empty .btn{padding:14px 28px;border-radius:999px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
 #imm{position:fixed;inset:0;background:#000;overflow:hidden;z-index:50;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
 #imm.open{opacity:1;visibility:visible}
 #immBg{position:absolute;inset:-4%;z-index:0;background-size:cover;background-position:center;animation:kb 45s ease-in-out infinite alternate}
@@ -64,7 +59,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .sheet .row .grow{flex:1;min-width:0}
 .sheet .row .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet .row .sub{font-size:12px;color:var(--text2);margin-top:2px}
-.sheet .row .thumb{width:46px;height:46px;border-radius:10px;background:#2c2c2e;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+.sheet .row .thumb{width:46px;height:46px;border-radius:10px;background:#2c2c2e;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;overflow:hidden}
 .sheet .row button.ib{width:38px;height:38px;border-radius:9px;background:var(--panel2);font-size:15px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .sheet .row button.ib:active{background:#3a3a3c}
 .sheet .seg{display:flex;gap:8px;padding:10px 20px;flex-wrap:wrap}
@@ -88,13 +83,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
       <button id="btnManage">☰</button>
     </div>
   </div>
-  <div id="grid" class="hidden"></div>
-  <div id="empty" class="hidden">
-    <div class="big">🎧</div>
-    <h2>还没有音景</h2>
-    <p>从「文件」App 导入你制作好的音频<br>点一下封面就开始播放</p>
-    <button class="btn" id="btnAdd2">＋ 导入音频</button>
-  </div>
+  <div id="grid"></div>
 </div>
 
 <div id="imm">
@@ -115,7 +104,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 <div id="mgrMask" class="mask hidden"></div>
 <div id="mgrSheet" class="sheet hidden">
   <div class="grab"></div>
-  <h3>音景</h3>
+  <h3>音景与内置噪声</h3>
   <div id="mgrList"></div>
   <button class="fullbtn" id="mgrAdd">＋ 导入音频</button>
   <div class="sec-title">备份与数据</div>
@@ -149,8 +138,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 <script>
 'use strict';
-const APP_VER = '1.2.1';
-const SW_VER = 'wn-v4';
+const APP_VER = '1.3.0';
+const SW_VER = 'wn-v5';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,7 +176,7 @@ const putOne = (s, v) => op(s, 'readwrite', st => st.put(v));
 const delOne = (s, k) => op(s, 'readwrite', st => st.delete(k));
 const clearAll = s => op(s, 'readwrite', st => st.clear());
 
-const state = { sounds: [], settings: null, current: null, playing: false };
+const state = { sounds: [], settings: null, current: null, playing: false, builtinCovers: {} };
 const defaultSettings = () => ({ id: 1, noiseType: 'pink', noiseLevel: 'mid', noiseOn: false, timerDefault: 30 });
 
 const BUILTINS = [
@@ -296,6 +285,10 @@ function initNoiseCovers() {
     NOISE_COVERS[kind] = c.toDataURL('image/png');
   });
 }
+function builtinCoverSrc(kind) {
+  if (state.builtinCovers[kind]) return state.builtinCovers[kind];
+  return NOISE_COVERS[kind];
+}
 
 const mainA = new Audio(); mainA.loop = true;
 const noiseA = new Audio(); noiseA.loop = true;
@@ -331,6 +324,7 @@ function revokeCover(id) {
 
 async function loadState() {
   state.settings = (await getOne('settings', 1)) || defaultSettings();
+  state.builtinCovers = state.settings.builtinCovers || {};
   const sounds = await getAll('sounds');
   const files = await getAll('files');
   const fids = new Set(files.map(f => f.id));
@@ -340,17 +334,15 @@ async function loadState() {
 }
 
 function render() {
-  const grid = $('grid'), empty = $('empty');
+  const grid = $('grid');
   grid.innerHTML = '';
-  empty.classList.add('hidden');
-  grid.classList.remove('hidden');
 
   BUILTINS.forEach(b => {
     const t = document.createElement('div');
     t.className = 'tile';
     const cov = document.createElement('div');
     cov.className = 'cov';
-    cov.style.backgroundImage = 'url(' + NOISE_COVERS[b.type] + ')';
+    cov.style.backgroundImage = 'url(' + builtinCoverSrc(b.type) + ')';
     cov.style.backgroundSize = 'cover';
     t.appendChild(cov);
     const lb = document.createElement('div');
@@ -373,28 +365,53 @@ function render() {
     grid.appendChild(t);
   });
 
-  if (!state.sounds.length) {
-    const t = document.createElement('div');
-    t.className = 'tile add-tile';
-    t.innerHTML = '<div class="add-plus">＋</div><div class="add-txt">导入音景</div>';
-    t.onclick = () => { audioTargetId = null; $('fileAudio').click(); };
-    grid.appendChild(t);
-  }
+  const add = document.createElement('div');
+  add.className = 'tile add-tile';
+  add.innerHTML = '<div class="add-plus">＋</div><div class="add-txt">导入音景</div>';
+  add.onclick = () => { audioTargetId = null; $('fileAudio').click(); };
+  grid.appendChild(add);
 }
 
 function openMgr() {
   renderMgr();
   $('mgrMask').classList.remove('hidden');
   $('mgrSheet').classList.remove('hidden');
-  $('verNote').textContent = '版本 ' + APP_VER + ' · 数据存于本设备浏览器 · 音频需在「文件」App 中有源文件，换设备时重新导入或走备份。母带建议首尾对齐以实现无缝循环。';
+  $('verNote').textContent = '版本 ' + APP_VER + ' · 数据存于本设备浏览器 · 封面高清图存本地 IndexedDB，不进代码。';
 }
 function closeMgr() {
   $('mgrMask').classList.add('hidden');
   $('mgrSheet').classList.add('hidden');
 }
+
 function renderMgr() {
   const list = $('mgrList');
   list.innerHTML = '';
+
+  const bt = document.createElement('div');
+  bt.className = 'sec-title';
+  bt.textContent = '内置噪声（可换封面）';
+  list.appendChild(bt);
+
+  BUILTINS.forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const th = document.createElement('div');
+    th.className = 'thumb';
+    th.style.backgroundImage = 'url(' + builtinCoverSrc(b.type) + ')';
+    th.onclick = () => { builtinCoverTarget = b.type; $('fileCover').click(); };
+    const grow = document.createElement('div');
+    grow.className = 'grow';
+    grow.innerHTML = '<div class="nm">' + b.name + '</div><div class="sub">点缩略图换高清封面 · 点这里恢复默认</div>';
+    grow.onclick = () => resetBuiltinCover(b.type);
+    row.append(th, grow);
+    list.appendChild(row);
+  });
+
+  const st = document.createElement('div');
+  st.className = 'sec-title';
+  st.textContent = '导入的音景';
+  list.appendChild(st);
+
   state.sounds.forEach(s => {
     const row = document.createElement('div');
     row.className = 'row';
@@ -423,7 +440,7 @@ function renderMgr() {
   if (!state.sounds.length) {
     const d = document.createElement('div');
     d.className = 'note';
-    d.textContent = '还没有导入的音景。封面墙最前三个白/粉/棕噪是内置的，无需导入。';
+    d.textContent = '还没有导入的音景。上面三块白/粉/棕噪是内置的，可直接播放，也可点缩略图换封面。';
     list.appendChild(d);
   }
 }
@@ -512,8 +529,28 @@ async function handleAudioFiles(files) {
 }
 
 let coverTargetId = null;
+let builtinCoverTarget = null;
+function fileToDataURL(f) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(f);
+  });
+}
 async function handleCoverFile(f) {
-  if (!f || !coverTargetId) return;
+  if (!f) return;
+  if (builtinCoverTarget) {
+    const kind = builtinCoverTarget;
+    builtinCoverTarget = null;
+    const data = await fileToDataURL(f);
+    state.builtinCovers[kind] = data;
+    state.settings.builtinCovers = state.builtinCovers;
+    await putOne('settings', state.settings);
+    render(); renderMgr();
+    return;
+  }
+  if (!coverTargetId) return;
   const s = state.sounds.find(x => x.id === coverTargetId);
   coverTargetId = null;
   if (!s) return;
@@ -522,429 +559,5 @@ async function handleCoverFile(f) {
   await putOne('sounds', stripBlob(s));
   render(); renderMgr();
 }
-
-let hideT = null;
-let closeT = null;
-let virtualNoise = null;
-let prevNoiseOn = null;
-
-function showUI() {
-  $('imm').classList.remove('hideui');
-  clearTimeout(hideT);
-  if (state.playing) hideT = setTimeout(() => $('imm').classList.add('hideui'), 5000);
-}
-function setMediaSession(title) {
-  if ('mediaSession' in navigator) {
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title, artist: '白噪音' });
-      navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
-      navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
-    } catch (e) {}
-  }
-}
-
-async function openImm(id) {
-  clearTimeout(closeT);
-  if (isBuiltin(id)) {
-    const b = builtinOf(id);
-    state.current = id;
-    virtualNoise = b.type;
-    prevNoiseOn = state.settings.noiseOn;
-    state.settings.noiseOn = true;
-    state.settings.noiseType = b.type;
-    saveSettings();
-
-    const bg = $('immBg');
-    bg.style.backgroundImage = 'url(' + NOISE_COVERS[b.type] + ')';
-    bg.style.backgroundSize = '240px 240px';
-    bg.style.backgroundRepeat = 'repeat';
-    bg.style.backgroundPosition = 'center';
-    bg.classList.remove('noimg');
-    $('immTitle').textContent = b.name;
-
-    ensureNoiseInto(b.type, state.settings.noiseLevel);
-    $('imm').classList.add('open');
-    $('imm').classList.remove('paused','ending','hideui');
-    state.playing = true;
-    $('immPlay').textContent = '⏸';
-    noiseA.play().catch(()=>{});
-    updateNoiseBtn();
-    updateTimerBtn();
-    showUI();
-    setMediaSession(b.name);
-    return;
-  }
-
-  const s = state.sounds.find(x => x.id === id);
-  if (!s) return;
-  if (s.missing) { alert('缺少音频，请在管理里补上音频'); return; }
-  const url = await getFileURL(id);
-  if (!url) { alert('缺少音频'); return; }
-
-  virtualNoise = null;
-  prevNoiseOn = null;
-  state.current = id;
-
-  const bg = $('immBg');
-  bg.style.backgroundSize = 'cover';
-  bg.style.backgroundRepeat = 'no-repeat';
-  if (s.coverBlob) { bg.style.backgroundImage = 'url(' + coverURL(s) + ')'; bg.classList.remove('noimg'); }
-  else { bg.style.backgroundImage = ''; bg.classList.add('noimg'); }
-
-  $('immTitle').textContent = s.name;
-  mainA.src = url;
-  $('imm').classList.add('open');
-  $('imm').classList.remove('paused','ending','hideui');
-  state.playing = true;
-  $('immPlay').textContent = '⏸';
-  try { await mainA.play(); } catch (e) { }
-
-  if (state.settings.noiseOn) {
-    ensureNoiseInto(state.settings.noiseType, state.settings.noiseLevel);
-    noiseA.play().catch(()=>{});
-  }
-  updateNoiseBtn();
-  updateTimerBtn();
-  showUI();
-  setMediaSession(s.name);
-}
-
-function closeImm(force) {
-  clearTimeout(closeT);
-  $('imm').classList.remove('open');
-  const doClose = () => {
-    mainA.pause();
-    noiseA.pause();
-    if (virtualNoise && prevNoiseOn !== null) {
-      state.settings.noiseOn = prevNoiseOn;
-      saveSettings();
-    }
-    virtualNoise = null;
-    prevNoiseOn = null;
-    state.playing = false;
-    state.current = null;
-    clearTimeout(hideT);
-    clearTimer();
-    $('immPlay').textContent = '▶';
-    $('imm').classList.remove('ending','paused','hideui');
-  };
-  if (force) doClose();
-  else closeT = setTimeout(doClose, 340);
-}
-
-function togglePlay() {
-  if (!state.current) return;
-  if (virtualNoise) {
-    if (state.playing) {
-      noiseA.pause();
-      state.playing = false;
-      $('immPlay').textContent = '▶';
-      $('imm').classList.add('paused');
-      clearTimeout(hideT);
-      $('imm').classList.remove('hideui');
-    } else {
-      noiseA.play().catch(()=>{});
-      state.playing = true;
-      $('immPlay').textContent = '⏸';
-      $('imm').classList.remove('paused');
-      showUI();
-    }
-    return;
-  }
-  if (state.playing) {
-    mainA.pause(); noiseA.pause();
-    state.playing = false;
-    $('immPlay').textContent = '▶';
-    $('imm').classList.add('paused');
-    clearTimeout(hideT);
-    $('imm').classList.remove('hideui');
-  } else {
-    mainA.play().catch(()=>{});
-    if (state.settings.noiseOn) noiseA.play().catch(()=>{});
-    state.playing = true;
-    $('immPlay').textContent = '⏸';
-    $('imm').classList.remove('paused');
-    showUI();
-  }
-}
-
-function updateNoiseBtn() {
-  const s = state.settings;
-  const lv = { low: '低', mid: '中', high: '高' };
-  const btn = $('immNoise');
-  btn.textContent = '噪声·' + (NOISE_NAMES[s.noiseType] || '').replace('噪','') + '·' + (lv[s.noiseLevel] || '');
-  btn.classList.toggle('on', !!s.noiseOn);
-}
-
-let timerTimeout = null, timerTick = null, timerEndAt = 0;
-function updateTimerBtn() {
-  const btn = $('immTimer');
-  if (!timerEndAt) { btn.textContent = '⏱'; $('imm').classList.remove('ending'); return; }
-  const left = Math.max(0, timerEndAt - Date.now());
-  const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
-  btn.textContent = '⏱ ' + m + ':' + String(s).padStart(2, '0');
-  if (left <= 10000 && left > 0) {
-    $('imm').classList.add('ending');
-    $('imm').classList.remove('hideui');
-    clearTimeout(hideT);
-  } else if (left > 10000) {
-    $('imm').classList.remove('ending');
-  }
-}
-function clearTimer() {
-  clearTimeout(timerTimeout); clearInterval(timerTick);
-  timerTimeout = null; timerTick = null; timerEndAt = 0;
-  updateTimerBtn();
-}
-function finishTimer() {
-  mainA.pause(); noiseA.pause();
-  state.playing = false;
-  $('immPlay').textContent = '▶';
-  $('imm').classList.add('paused');
-  $('imm').classList.remove('ending');
-  clearTimeout(hideT);
-  $('imm').classList.remove('hideui');
-  timerTimeout = null; timerTick && clearInterval(timerTick); timerTick = null; timerEndAt = 0;
-  $('immTimer').textContent = '⏱';
-}
-function setTimer(min) {
-  clearTimer();
-  if (!min) return;
-  timerEndAt = Date.now() + min * 60000;
-  timerTimeout = setTimeout(finishTimer, min * 60000);
-  timerTick = setInterval(updateTimerBtn, 1000);
-  updateTimerBtn();
-}
-
-function openSheet(maskId, sheetId) { $(maskId).classList.remove('hidden'); $(sheetId).classList.remove('hidden'); }
-function closeSheet(maskId, sheetId) { $(maskId).classList.add('hidden'); $(sheetId).classList.add('hidden'); }
-
-function buildNoiseSheet() {
-  const types = [['white','白噪'],['pink','粉噪'],['brown','棕噪']];
-  const levels = [['low','低'],['mid','中'],['high','高']];
-  const ts = $('nsType'); ts.innerHTML = '';
-  types.forEach(([k, n]) => {
-    const b = document.createElement('button');
-    b.textContent = n; b.dataset.k = k;
-    b.className = state.settings.noiseType === k ? 'active' : '';
-    b.onclick = () => { state.settings.noiseType = k; saveSettings(); buildNoiseSheet(); applyNoise(); };
-    ts.appendChild(b);
-  });
-  const ls = $('nsLevel'); ls.innerHTML = '';
-  levels.forEach(([k, n]) => {
-    const b = document.createElement('button');
-    b.textContent = n; b.dataset.k = k;
-    b.className = state.settings.noiseLevel === k ? 'active' : '';
-    b.onclick = () => { state.settings.noiseLevel = k; saveSettings(); buildNoiseSheet(); applyNoise(); };
-    ls.appendChild(b);
-  });
-  $('nsToggle').textContent = state.settings.noiseOn ? '关闭噪声' : '开启噪声';
-}
-async function saveSettings() { await putOne('settings', state.settings); }
-
-function applyNoise() {
-  const s = state.settings;
-  updateNoiseBtn();
-  if (!state.current) return;
-
-  if (virtualNoise) {
-    if (!s.noiseOn) {
-      noiseA.pause();
-      closeImm(false);
-      return;
-    }
-    $('immTitle').textContent = NOISE_NAMES[s.noiseType] || '';
-    const bg = $('immBg');
-    if (NOISE_COVERS[s.noiseType]) bg.style.backgroundImage = 'url(' + NOISE_COVERS[s.noiseType] + ')';
-    const key = s.noiseType + '_' + s.noiseLevel;
-    if (noiseA.dataset.key !== key) {
-      const wasPlaying = state.playing;
-      noiseA.pause();
-      setTimeout(() => {
-        noiseA.src = ensureNoise(s.noiseType, s.noiseLevel);
-        noiseA.dataset.key = key;
-        if (wasPlaying && state.playing) noiseA.play().catch(()=>{});
-      }, 40);
-    } else if (state.playing) {
-      noiseA.play().catch(()=>{});
-    }
-    return;
-  }
-
-  const key = s.noiseType + '_' + s.noiseLevel;
-  if (s.noiseOn) {
-    const url = ensureNoise(s.noiseType, s.noiseLevel);
-    if (noiseA.dataset.key !== key) {
-      const wasPlaying = state.playing;
-      noiseA.pause();
-      setTimeout(() => {
-        noiseA.src = url;
-        noiseA.dataset.key = key;
-        if (wasPlaying && state.playing) noiseA.play().catch(()=>{});
-      }, 40);
-    } else if (state.playing) {
-      noiseA.play().catch(()=>{});
-    }
-  } else {
-    noiseA.pause();
-  }
-}
-
-function buildTimerSheet() {
-  const opts = [['关闭',0],['15 分钟',15],['30 分钟',30],['60 分钟',60],['90 分钟',90]];
-  const el = $('tmOpts'); el.innerHTML = '';
-  opts.forEach(([n, m]) => {
-    const b = document.createElement('button');
-    b.textContent = n;
-    b.onclick = () => { setTimer(m); closeSheet('tmMask','tmSheet'); };
-    el.appendChild(b);
-  });
-  $('tmNote').textContent = timerEndAt ? '当前已设定时，最后 10 秒画面渐暗，到点全部停止。' : '最后 10 秒画面渐暗提示，到点主场景和噪声一起停。';
-}
-
-function blobToDataURL(b) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = () => rej(r.error);
-    r.readAsDataURL(b);
-  });
-}
-function dataURLToBlob(d) {
-  const [h, b64] = d.split(',');
-  const mime = (h.match(/:(.*?);/) || [])[1] || 'application/octet-stream';
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return new Blob([arr], { type: mime });
-}
-async function exportBackup() {
-  const out = { app: 'wn', ver: 1, exportedAt: new Date().toISOString(), settings: state.settings, sounds: [] };
-  for (const s of state.sounds) {
-    const item = { id: s.id, name: s.name, order: s.order, duration: s.duration, mime: s.mime };
-    if (s.coverBlob) item.cover = await blobToDataURL(s.coverBlob);
-    out.sounds.push(item);
-  }
-  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'wn-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-async function importBackup(file) {
-  const text = await file.text();
-  let data;
-  try { data = JSON.parse(text); } catch (e) { alert('JSON 解析失败'); return; }
-  if (!confirm('导入备份将清空当前全部数据（音景、封面、设置），确定？')) return;
-  await clearAll('sounds'); await clearAll('files'); await clearAll('settings');
-  coverURLs.forEach(u => URL.revokeObjectURL(u)); coverURLs.clear();
-  fileURLs.forEach(u => URL.revokeObjectURL(u)); fileURLs.clear();
-  if (data.settings) await putOne('settings', Object.assign(defaultSettings(), data.settings, { id: 1 }));
-  if (Array.isArray(data.sounds)) {
-    for (const s of data.sounds) {
-      const sound = { id: s.id, name: s.name, duration: s.duration || 0, order: s.order || 0, createdAt: Date.now(), mime: s.mime };
-      if (s.cover) sound.coverBlob = dataURLToBlob(s.cover);
-      await putOne('sounds', sound);
-    }
-  }
-  await loadState();
-  render(); renderMgr();
-  alert('导入完成。音景列表已恢复，音频文件需重新导入（管理里点缺音频的条目补上）。');
-}
-
-async function init() {
-  initNoiseCovers();
-  await loadState();
-  render();
-  buildNoiseSheet();
-
-  $('btnAdd').onclick = () => { audioTargetId = null; $('fileAudio').click(); };
-  $('btnAdd2').onclick = () => { audioTargetId = null; $('fileAudio').click(); };
-  $('mgrAdd').onclick = () => { audioTargetId = null; $('fileAudio').click(); };
-  $('btnManage').onclick = openMgr;
-  $('mgrMask').onclick = closeMgr;
-
-  $('fileAudio').onchange = () => {
-    const files = [...$('fileAudio').files];
-    $('fileAudio').value = '';
-    handleAudioFiles(files);
-  };
-  $('fileCover').onchange = () => {
-    const f = $('fileCover').files[0];
-    $('fileCover').value = '';
-    handleCoverFile(f);
-  };
-  $('fileBackup').onchange = () => {
-    const f = $('fileBackup').files[0];
-    $('fileBackup').value = '';
-    if (f) importBackup(f);
-  };
-
-  $('immBack').onclick = () => closeImm(false);
-  $('immPlay').onclick = togglePlay;
-  $('immTap').onclick = () => { showUI(); };
-  $('immTimer').onclick = () => { buildTimerSheet(); openSheet('tmMask','tmSheet'); };
-  $('immNoise').onclick = () => { buildNoiseSheet(); openSheet('nsMask','nsSheet'); };
-
-  $('tmMask').onclick = () => closeSheet('tmMask','tmSheet');
-  $('nsMask').onclick = () => closeSheet('nsMask','nsSheet');
-
-  $('nsToggle').onclick = () => {
-    state.settings.noiseOn = !state.settings.noiseOn;
-    saveSettings();
-    buildNoiseSheet();
-    applyNoise();
-  };
-
-  $('btnExport').onclick = exportBackup;
-  $('btnImport').onclick = () => $('fileBackup').click();
-  $('btnClear').onclick = async () => {
-    if (!confirm('清空全部数据？不可恢复。')) return;
-    await clearAll('sounds'); await clearAll('files'); await clearAll('settings');
-    coverURLs.forEach(u => URL.revokeObjectURL(u)); coverURLs.clear();
-    fileURLs.forEach(u => URL.revokeObjectURL(u)); fileURLs.clear();
-    state.sounds = []; state.settings = defaultSettings();
-    await putOne('settings', state.settings);
-    render(); renderMgr();
-  };
-
-  const iconSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#2b6ca3"/><g fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"><path d="M140 256h40M372 256h-40M256 140v40M256 372v-40"/><circle cx="256" cy="256" r="70"/></g></svg>';
-  const manifest = {
-    name: '白噪音', short_name: '白噪音', start_url: '.', display: 'standalone',
-    background_color: '#0a0a0a', theme_color: '#2b6ca3',
-    icons: [{ src: 'data:image/svg+xml;base64,' + btoa(iconSVG), sizes: '512x512', type: 'image/svg+xml' }]
-  };
-  const ml = document.createElement('link');
-  ml.rel = 'manifest';
-  ml.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-  document.head.appendChild(ml);
-
-  const swCode = [
-    "const CACHE='" + SW_VER + "';",
-    "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./']).catch(()=>{})))});",
-    "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
-    "self.addEventListener('fetch',e=>{",
-    "  if(e.request.method!=='GET')return;",
-    "  if(e.request.mode==='navigate'){",
-    "    e.respondWith(fetch(e.request).then(res=>{",
-    "      const cl=res.clone();caches.open(CACHE).then(c=>c.put('./',cl));return res;",
-    "    }).catch(()=>caches.match('./')||caches.match(e.request)));",
-    "    return;",
-    "  }",
-    "  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{",
-    "    const cl=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return res;",
-    "  }).catch(()=>caches.match('./'))));",
-    "});"
-  ].join('\n');
-  if ('serviceWorker' in navigator) {
-    try {
-      const swURL = URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }));
-      navigator.serviceWorker.register(swURL).catch(e => console.warn('SW register failed', e));
-    } catch (e) { console.warn('SW', e); }
-  }
-}
-init();
-</script>
-</body>
-</html>
+async function resetBuiltinCover(kind) {
+  if (!state.builtinCovers[kind]) return;
