@@ -25,6 +25,10 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .tile .cov{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .15s}
 .tile:active .cov{transform:scale(.96)}
 .tile .ph{font-size:34px;font-weight:700;color:#3a3a3c;z-index:1}
+.tile-label{position:absolute;left:8px;bottom:6px;z-index:2;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000;opacity:.85}
+.add-tile{background:#111;border:1px dashed #3a3a3c;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8e8e93;gap:6px}
+.add-plus{font-size:34px;font-weight:300;line-height:1}
+.add-txt{font-size:12px}
 #empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
 #empty .big{font-size:60px;margin-bottom:16px}
 #empty h2{font-size:19px;margin-bottom:8px}
@@ -124,11 +128,11 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 <div id="nsMask" class="mask hidden"></div>
 <div id="nsSheet" class="sheet hidden">
   <div class="grab"></div>
-  <h3>叠加噪声</h3>
+  <h3>噪声</h3>
   <div class="seg" id="nsType"></div>
   <div class="seg" id="nsLevel"></div>
   <button class="fullbtn" id="nsToggle">开启</button>
-  <div class="note">白/粉/棕噪由代码本地生成，60 秒等功率循环无断层。与主场景双轨同播，锁屏后台照常。</div>
+  <div class="note">白/粉/棕噪由代码本地生成，60 秒等功率循环无断层。主场景下可叠加；点封面墙内置噪声砖则单独播放。</div>
 </div>
 
 <div id="tmMask" class="mask hidden"></div>
@@ -145,8 +149,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 <script>
 'use strict';
-const APP_VER = '1.1.0';
-const SW_VER = 'wn-v2';
+const APP_VER = '1.2.1';
+const SW_VER = 'wn-v4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -185,6 +189,15 @@ const clearAll = s => op(s, 'readwrite', st => st.clear());
 
 const state = { sounds: [], settings: null, current: null, playing: false };
 const defaultSettings = () => ({ id: 1, noiseType: 'pink', noiseLevel: 'mid', noiseOn: false, timerDefault: 30 });
+
+const BUILTINS = [
+  { id: '__noise_white', name: '白噪', type: 'white' },
+  { id: '__noise_pink', name: '粉噪', type: 'pink' },
+  { id: '__noise_brown', name: '棕噪', type: 'brown' }
+];
+const isBuiltin = id => typeof id === 'string' && id.indexOf('__noise_') === 0;
+const builtinOf = id => BUILTINS.find(b => b.id === id);
+const NOISE_NAMES = { white: '白噪', pink: '粉噪', brown: '棕噪' };
 
 function encodeWav(samples, sr) {
   const buf = new ArrayBuffer(44 + samples.length * 2);
@@ -263,8 +276,37 @@ function ensureNoise(type, level) {
   return url;
 }
 
+const NOISE_COVERS = {};
+function initNoiseCovers() {
+  const size = 128;
+  ['white','pink','brown'].forEach(kind => {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    for (let i = 0; i < size * size; i++) {
+      const v = Math.random() * 255;
+      let r, g, b;
+      if (kind === 'white') { r = g = b = v; }
+      else if (kind === 'pink') { r = Math.min(255, v * 1.0 + 40); g = Math.min(255, v * 0.55 + 20); b = Math.min(255, v * 0.75 + 30); }
+      else { r = Math.min(255, v * 1.0 + 15); g = Math.min(255, v * 0.6 + 8); b = Math.min(255, v * 0.3 + 4); }
+      const p = i * 4;
+      img.data[p] = r; img.data[p+1] = g; img.data[p+2] = b; img.data[p+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    NOISE_COVERS[kind] = c.toDataURL('image/png');
+  });
+}
+
 const mainA = new Audio(); mainA.loop = true;
 const noiseA = new Audio(); noiseA.loop = true;
+
+function ensureNoiseInto(type, level) {
+  const key = type + '_' + level;
+  if (noiseA.dataset.key === key && noiseA.src) return;
+  noiseA.pause();
+  noiseA.src = ensureNoise(type, level);
+  noiseA.dataset.key = key;
+}
 
 const fileURLs = new Map();
 async function getFileURL(id) {
@@ -300,13 +342,25 @@ async function loadState() {
 function render() {
   const grid = $('grid'), empty = $('empty');
   grid.innerHTML = '';
-  if (!state.sounds.length) {
-    grid.classList.add('hidden');
-    empty.classList.remove('hidden');
-    return;
-  }
   empty.classList.add('hidden');
   grid.classList.remove('hidden');
+
+  BUILTINS.forEach(b => {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    const cov = document.createElement('div');
+    cov.className = 'cov';
+    cov.style.backgroundImage = 'url(' + NOISE_COVERS[b.type] + ')';
+    cov.style.backgroundSize = 'cover';
+    t.appendChild(cov);
+    const lb = document.createElement('div');
+    lb.className = 'tile-label';
+    lb.textContent = b.name;
+    t.appendChild(lb);
+    t.onclick = () => openImm(b.id);
+    grid.appendChild(t);
+  });
+
   state.sounds.forEach(s => {
     const t = document.createElement('div');
     t.className = 'tile';
@@ -318,6 +372,14 @@ function render() {
     t.onclick = () => openImm(s.id);
     grid.appendChild(t);
   });
+
+  if (!state.sounds.length) {
+    const t = document.createElement('div');
+    t.className = 'tile add-tile';
+    t.innerHTML = '<div class="add-plus">＋</div><div class="add-txt">导入音景</div>';
+    t.onclick = () => { audioTargetId = null; $('fileAudio').click(); };
+    grid.appendChild(t);
+  }
 }
 
 function openMgr() {
@@ -333,7 +395,7 @@ function closeMgr() {
 function renderMgr() {
   const list = $('mgrList');
   list.innerHTML = '';
-  state.sounds.forEach((s, i) => {
+  state.sounds.forEach(s => {
     const row = document.createElement('div');
     row.className = 'row';
     const th = document.createElement('div');
@@ -358,6 +420,12 @@ function renderMgr() {
     row.append(th, grow, up, down, ed, rm);
     list.appendChild(row);
   });
+  if (!state.sounds.length) {
+    const d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = '还没有导入的音景。封面墙最前三个白/粉/棕噪是内置的，无需导入。';
+    list.appendChild(d);
+  }
 }
 function mkBtn(txt, fn) {
   const b = document.createElement('button');
@@ -456,23 +524,73 @@ async function handleCoverFile(f) {
 }
 
 let hideT = null;
+let closeT = null;
+let virtualNoise = null;
+let prevNoiseOn = null;
+
 function showUI() {
   $('imm').classList.remove('hideui');
   clearTimeout(hideT);
   if (state.playing) hideT = setTimeout(() => $('imm').classList.add('hideui'), 5000);
 }
-let closeT = null;
+function setMediaSession(title) {
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist: '白噪音' });
+      navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
+    } catch (e) {}
+  }
+}
+
 async function openImm(id) {
+  clearTimeout(closeT);
+  if (isBuiltin(id)) {
+    const b = builtinOf(id);
+    state.current = id;
+    virtualNoise = b.type;
+    prevNoiseOn = state.settings.noiseOn;
+    state.settings.noiseOn = true;
+    state.settings.noiseType = b.type;
+    saveSettings();
+
+    const bg = $('immBg');
+    bg.style.backgroundImage = 'url(' + NOISE_COVERS[b.type] + ')';
+    bg.style.backgroundSize = '240px 240px';
+    bg.style.backgroundRepeat = 'repeat';
+    bg.style.backgroundPosition = 'center';
+    bg.classList.remove('noimg');
+    $('immTitle').textContent = b.name;
+
+    ensureNoiseInto(b.type, state.settings.noiseLevel);
+    $('imm').classList.add('open');
+    $('imm').classList.remove('paused','ending','hideui');
+    state.playing = true;
+    $('immPlay').textContent = '⏸';
+    noiseA.play().catch(()=>{});
+    updateNoiseBtn();
+    updateTimerBtn();
+    showUI();
+    setMediaSession(b.name);
+    return;
+  }
+
   const s = state.sounds.find(x => x.id === id);
   if (!s) return;
   if (s.missing) { alert('缺少音频，请在管理里补上音频'); return; }
   const url = await getFileURL(id);
   if (!url) { alert('缺少音频'); return; }
-  clearTimeout(closeT);
+
+  virtualNoise = null;
+  prevNoiseOn = null;
   state.current = id;
+
   const bg = $('immBg');
+  bg.style.backgroundSize = 'cover';
+  bg.style.backgroundRepeat = 'no-repeat';
   if (s.coverBlob) { bg.style.backgroundImage = 'url(' + coverURL(s) + ')'; bg.classList.remove('noimg'); }
   else { bg.style.backgroundImage = ''; bg.classList.add('noimg'); }
+
   $('immTitle').textContent = s.name;
   mainA.src = url;
   $('imm').classList.add('open');
@@ -480,38 +598,59 @@ async function openImm(id) {
   state.playing = true;
   $('immPlay').textContent = '⏸';
   try { await mainA.play(); } catch (e) { }
+
   if (state.settings.noiseOn) {
-    const nurl = ensureNoise(state.settings.noiseType, state.settings.noiseLevel);
-    if (noiseA.dataset.key !== state.settings.noiseType + '_' + state.settings.noiseLevel) {
-      noiseA.src = nurl;
-      noiseA.dataset.key = state.settings.noiseType + '_' + state.settings.noiseLevel;
-    }
-    try { await noiseA.play(); } catch (e) {}
+    ensureNoiseInto(state.settings.noiseType, state.settings.noiseLevel);
+    noiseA.play().catch(()=>{});
   }
   updateNoiseBtn();
   updateTimerBtn();
   showUI();
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: '白噪音' });
-    navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
-    navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
-  }
+  setMediaSession(s.name);
 }
+
 function closeImm(force) {
   clearTimeout(closeT);
   $('imm').classList.remove('open');
   const doClose = () => {
-    mainA.pause(); noiseA.pause();
-    state.playing = false; state.current = null;
-    clearTimeout(hideT); clearTimer();
+    mainA.pause();
+    noiseA.pause();
+    if (virtualNoise && prevNoiseOn !== null) {
+      state.settings.noiseOn = prevNoiseOn;
+      saveSettings();
+    }
+    virtualNoise = null;
+    prevNoiseOn = null;
+    state.playing = false;
+    state.current = null;
+    clearTimeout(hideT);
+    clearTimer();
     $('immPlay').textContent = '▶';
     $('imm').classList.remove('ending','paused','hideui');
   };
   if (force) doClose();
   else closeT = setTimeout(doClose, 340);
 }
+
 function togglePlay() {
   if (!state.current) return;
+  if (virtualNoise) {
+    if (state.playing) {
+      noiseA.pause();
+      state.playing = false;
+      $('immPlay').textContent = '▶';
+      $('imm').classList.add('paused');
+      clearTimeout(hideT);
+      $('imm').classList.remove('hideui');
+    } else {
+      noiseA.play().catch(()=>{});
+      state.playing = true;
+      $('immPlay').textContent = '⏸';
+      $('imm').classList.remove('paused');
+      showUI();
+    }
+    return;
+  }
   if (state.playing) {
     mainA.pause(); noiseA.pause();
     state.playing = false;
@@ -528,12 +667,12 @@ function togglePlay() {
     showUI();
   }
 }
+
 function updateNoiseBtn() {
   const s = state.settings;
-  const map = { white: '白', pink: '粉', brown: '棕' };
   const lv = { low: '低', mid: '中', high: '高' };
   const btn = $('immNoise');
-  btn.textContent = '噪声·' + (map[s.noiseType] || '') + '·' + (lv[s.noiseLevel] || '');
+  btn.textContent = '噪声·' + (NOISE_NAMES[s.noiseType] || '').replace('噪','') + '·' + (lv[s.noiseLevel] || '');
   btn.classList.toggle('on', !!s.noiseOn);
 }
 
@@ -602,10 +741,36 @@ function buildNoiseSheet() {
   $('nsToggle').textContent = state.settings.noiseOn ? '关闭噪声' : '开启噪声';
 }
 async function saveSettings() { await putOne('settings', state.settings); }
+
 function applyNoise() {
   const s = state.settings;
   updateNoiseBtn();
   if (!state.current) return;
+
+  if (virtualNoise) {
+    if (!s.noiseOn) {
+      noiseA.pause();
+      closeImm(false);
+      return;
+    }
+    $('immTitle').textContent = NOISE_NAMES[s.noiseType] || '';
+    const bg = $('immBg');
+    if (NOISE_COVERS[s.noiseType]) bg.style.backgroundImage = 'url(' + NOISE_COVERS[s.noiseType] + ')';
+    const key = s.noiseType + '_' + s.noiseLevel;
+    if (noiseA.dataset.key !== key) {
+      const wasPlaying = state.playing;
+      noiseA.pause();
+      setTimeout(() => {
+        noiseA.src = ensureNoise(s.noiseType, s.noiseLevel);
+        noiseA.dataset.key = key;
+        if (wasPlaying && state.playing) noiseA.play().catch(()=>{});
+      }, 40);
+    } else if (state.playing) {
+      noiseA.play().catch(()=>{});
+    }
+    return;
+  }
+
   const key = s.noiseType + '_' + s.noiseLevel;
   if (s.noiseOn) {
     const url = ensureNoise(s.noiseType, s.noiseLevel);
@@ -624,6 +789,7 @@ function applyNoise() {
     noiseA.pause();
   }
 }
+
 function buildTimerSheet() {
   const opts = [['关闭',0],['15 分钟',15],['30 分钟',30],['60 分钟',60],['90 分钟',90]];
   const el = $('tmOpts'); el.innerHTML = '';
@@ -688,6 +854,7 @@ async function importBackup(file) {
 }
 
 async function init() {
+  initNoiseCovers();
   await loadState();
   render();
   buildNoiseSheet();
@@ -757,7 +924,18 @@ async function init() {
     "const CACHE='" + SW_VER + "';",
     "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./']).catch(()=>{})))});",
     "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
-    "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cl=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return res}).catch(()=>caches.match('./'))))});"
+    "self.addEventListener('fetch',e=>{",
+    "  if(e.request.method!=='GET')return;",
+    "  if(e.request.mode==='navigate'){",
+    "    e.respondWith(fetch(e.request).then(res=>{",
+    "      const cl=res.clone();caches.open(CACHE).then(c=>c.put('./',cl));return res;",
+    "    }).catch(()=>caches.match('./')||caches.match(e.request)));",
+    "    return;",
+    "  }",
+    "  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{",
+    "    const cl=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return res;",
+    "  }).catch(()=>caches.match('./'))));",
+    "});"
   ].join('\n');
   if ('serviceWorker' in navigator) {
     try {
