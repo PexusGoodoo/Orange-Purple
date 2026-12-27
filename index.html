@@ -11,292 +11,375 @@
 :root{
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --gap: 10px;
+  --radius: 6px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
+
+/* 1. 完全现代日式极简 · 禅意青苔 */
+body[data-theme="zen"][data-mode="light"]{
+  --bg:#f2f0e8; --surface:#e9e6db; --surface2:#dfdcd0;
+  --text:#2a2e27; --text2:#6b7066; --border:#d2cfc2;
+  --accent:#5d7452; --accent-soft:rgba(93,116,82,.16);
+  --gap:10px; --radius:6px; --scrim:rgba(242,240,232,.84);
+  --tile-shadow: 0 2px 8px rgba(40,42,35,.08);
+}
+body[data-theme="zen"][data-mode="dark"]{
+  --bg:#151814; --surface:#1f241e; --surface2:#293027;
+  --text:#e5e2d7; --text2:#949a8c; --border:#30382c;
+  --accent:#83a174; --accent-soft:rgba(131,161,116,.2);
+  --gap:10px; --radius:6px; --scrim:rgba(18,22,17,.84);
+  --tile-shadow: 0 4px 14px rgba(0,0,0,.45);
+}
+
+/* 2. 肌肉床：白昼浅灰理性 / 暗夜焦糖软包 */
+body[data-theme="muscle"][data-mode="light"]{
+  --bg:#e3e3e0; --surface:#ececea; --surface2:#d7d7d3;
+  --text:#1b1b1b; --text2:#666663; --border:#c4c4bf;
+  --accent:#2a2a2a; --accent-soft:rgba(42,42,42,.12);
+  --gap:6px; --radius:3px; --scrim:rgba(230,230,227,.86);
+  --tile-shadow: 0 1px 3px rgba(0,0,0,.14), inset 0 0 0 1px rgba(0,0,0,.06);
+}
+body[data-theme="muscle"][data-mode="dark"]{
+  --bg:#160f0a; --surface:#24180f; --surface2:#332216;
+  --text:#f4e7d6; --text2:#b59c82; --border:#493321;
+  --accent:#d18d48; --accent-soft:rgba(209,141,72,.22);
+  --gap:4px; --radius:11px; --scrim:rgba(20,13,8,.84);
+  --tile-shadow: 0 5px 16px rgba(0,0,0,.65);
+}
+
+/* 3. 柔情水光 */
+body[data-theme="water"][data-mode="light"]{
+  --bg:#e8f1f4; --surface:#dde9ed; --surface2:#cfe0e5;
+  --text:#1f3037; --text2:#5f7a84; --border:#bfd3d9;
+  --accent:#4e8fa3; --accent-soft:rgba(78,143,163,.16);
+  --gap:10px; --radius:10px; --scrim:rgba(232,241,244,.84);
+  --tile-shadow: 0 4px 14px rgba(40,80,95,.12);
+}
+body[data-theme="water"][data-mode="dark"]{
+  --bg:#0b1519; --surface:#14232a; --surface2:#1d323b;
+  --text:#dceef2; --text2:#84a1ab; --border:#223842;
+  --accent:#69c1d4; --accent-soft:rgba(105,193,212,.2);
+  --gap:10px; --radius:10px; --scrim:rgba(10,20,25,.84);
+  --tile-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+
+/* 4. 童话元气森林 */
+body[data-theme="forest"][data-mode="light"]{
+  --bg:#f0f4e4; --surface:#e4ebd1; --surface2:#d6e0bd;
+  --text:#24301d; --text2:#5f7051; --border:#c9d6b3;
+  --accent:#649943; --accent-soft:rgba(100,153,67,.18);
+  --gap:10px; --radius:12px; --scrim:rgba(240,244,228,.84);
+  --tile-shadow: 0 3px 10px rgba(50,70,30,.12);
+}
+body[data-theme="forest"][data-mode="dark"]{
+  --bg:#0d140c; --surface:#162215; --surface2:#20301e;
+  --text:#e1f0d8; --text2:#8aa27f; --border:#283a25;
+  --accent:#7fc454; --accent-soft:rgba(127,196,84,.2);
+  --gap:10px; --radius:12px; --scrim:rgba(12,19,11,.84);
+  --tile-shadow: 0 6px 18px rgba(0,0,0,.55);
+}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
-body{font-family:var(--font);background:var(--bg);color:var(--text);user-select:none;transition:background .25s,color .25s}
+body{
+  font-family:var(--font);
+  background:var(--bg); color:var(--text);
+  user-select:none;
+  transition:background .25s ease, color .25s ease;
+}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .hidden{display:none!important}
 svg{display:block}
 
-/* ============ 基础变量：默认日式禅意青苔 ============ */
-body[data-theme="zen"][data-mode="light"]{
-  --bg:#f4f2ea; --surface:#eae7dc; --surface2:#dfdccf;
-  --text:#2b2f28; --text2:#6d7268; --border:#d4d1c4;
-  --accent:#5f7654; --accent-soft:rgba(95,118,84,.14);
-  --grid-gap:18px; --tile-radius:4px; --ctl-radius:14px;
-  --scrim:rgba(244,242,234,.78);
+/* 主题材质背景层 */
+.bg-layer{
+  position:absolute; inset:0; z-index:0;
+  background-size:cover; background-position:center;
+  opacity:.92; pointer-events:none;
+  transition:opacity .3s ease;
 }
-body[data-theme="zen"][data-mode="dark"]{
-  --bg:#171a15; --surface:#20261f; --surface2:#2a3227;
-  --text:#e6e3d8; --text2:#989d90; --border:#30392d;
-  --accent:#85a377; --accent-soft:rgba(133,163,119,.18);
-  --grid-gap:18px; --tile-radius:4px; --ctl-radius:14px;
-  --scrim:rgba(20,24,19,.8);
+.bg-veil{
+  position:absolute; inset:0; z-index:1;
+  pointer-events:none;
+  background:linear-gradient(180deg, var(--scrim), transparent 28%, transparent 70%, rgba(0,0,0,.28));
 }
-
-/* ============ 肌肉床：白昼浅灰理性 ============ */
-body[data-theme="muscle"][data-mode="light"]{
-  --bg:#e4e5e3; --surface:#ededeb; --surface2:#d8d9d6;
-  --text:#171717; --text2:#666764; --border:#bfc1bd;
-  --accent:#1f1f1f; --accent-soft:rgba(0,0,0,.08);
-  --grid-gap:6px; --tile-radius:0px; --ctl-radius:4px;
-  --scrim:rgba(232,233,231,.88);
-}
-/* 肌肉床：暗夜具象皮革软包 */
-body[data-theme="muscle"][data-mode="dark"]{
-  --bg:#160e08; --surface:#23160d; --surface2:#332014;
-  --text:#f5e8d8; --text2:#b79e84; --border:#4a321f;
-  --accent:#d28e49; --accent-soft:rgba(210,142,73,.22);
-  --grid-gap:5px; --tile-radius:14px; --ctl-radius:22px;
-  --scrim:rgba(20,12,7,.85);
+body[data-theme="muscle"][data-mode="dark"] .bg-veil{
+  background:linear-gradient(180deg, rgba(16,10,6,.55), transparent 25%, transparent 68%, rgba(12,7,3,.72));
 }
 
-/* ============ 柔情水光 ============ */
-body[data-theme="water"][data-mode="light"]{
-  --bg:#e9f2f5; --surface:#dce9ee; --surface2:#cfe0e7;
-  --text:#1e3038; --text2:#5d7b87; --border:#bdd3db;
-  --accent:#4b8ea3; --accent-soft:rgba(75,142,163,.16);
-  --grid-gap:12px; --tile-radius:18px; --ctl-radius:999px;
-  --scrim:rgba(233,242,245,.76);
+/* 浏览页 */
+#browse{
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  background:var(--bg);
+  overflow:hidden;
 }
-body[data-theme="water"][data-mode="dark"]{
-  --bg:#0a1519; --surface:#13232b; --surface2:#1c323c;
-  --text:#dceff4; --text2:#84a3af; --border:#223a44;
-  --accent:#6bc3d6; --accent-soft:rgba(107,195,214,.18);
-  --grid-gap:12px; --tile-radius:18px; --ctl-radius:999px;
-  --scrim:rgba(10,20,25,.76);
-}
-
-/* ============ 童话元气森林 ============ */
-body[data-theme="forest"][data-mode="light"]{
-  --bg:#f2f5e6; --surface:#e6edd4; --surface2:#d9e3c0;
-  --text:#25311e; --text2:#617454; --border:#cbd8b5;
-  --accent:#65a044; --accent-soft:rgba(101,160,68,.18);
-  --grid-gap:12px; --tile-radius:16px; --ctl-radius:999px;
-  --scrim:rgba(242,245,230,.78);
-}
-body[data-theme="forest"][data-mode="dark"]{
-  --bg:#0e150d; --surface:#172316; --surface2:#21321f;
-  --text:#e1f0d8; --text2:#8da682; --border:#283c25;
-  --accent:#82c957; --accent-soft:rgba(130,201,87,.2);
-  --grid-gap:12px; --tile-radius:16px; --ctl-radius:999px;
-  --scrim:rgba(12,20,11,.78);
-}
-
-/* ============ 浏览页骨架 ============ */
-#browse{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-.bg-layer{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;pointer-events:none}
-.bg-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--scrim),transparent 26%,transparent 72%,rgba(0,0,0,.22))}
-
 #topbar{
-  position:relative;z-index:2;flex:0 0 auto;
-  height:calc(52px + var(--safe-t));padding-top:var(--safe-t);
-  padding-left:18px;padding-right:10px;
-  display:flex;align-items:center;justify-content:space-between;
-  background:transparent;border-bottom:1px solid var(--border);
+  position:relative; z-index:2;
+  flex:0 0 auto;
+  height:calc(48px + var(--safe-t));
+  padding-top:var(--safe-t);
+  padding-left:16px; padding-right:8px;
+  display:flex; align-items:center; justify-content:space-between;
+  background:transparent;
+  border-bottom:1px solid var(--border);
 }
-#topbar .brand{font-size:14px;font-weight:600;letter-spacing:.08em;color:var(--text);opacity:.9}
-.tbtns{display:flex;gap:4px}
-.iconbtn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:var(--text);border-radius:10px;opacity:.85}
-.iconbtn:active{background:var(--accent-soft);opacity:1}
+#topbar .brand{
+  font-size:15px; font-weight:600; letter-spacing:.06em;
+  color:var(--text); opacity:.92;
+  text-shadow:0 1px 6px rgba(0,0,0,.12);
+}
+#topbar .tbtns{display:flex;gap:2px}
+.iconbtn{
+  width:42px; height:42px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text); border-radius:var(--radius);
+  opacity:.88;
+}
+.iconbtn:active{background:var(--accent-soft); opacity:1}
 
 #grid{
-  position:relative;z-index:2;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
-  gap:var(--grid-gap);padding:var(--grid-gap);align-content:start;background:transparent;
+  position:relative; z-index:2;
+  flex:1;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+  gap:var(--gap);
+  padding:var(--gap);
+  align-content:start;
+  background:transparent;
+  transition:gap .2s;
 }
 .tile{
-  position:relative;aspect-ratio:1;overflow:hidden;background:var(--surface);
-  border-radius:var(--tile-radius);transition:transform .12s, border-radius .2s;
-  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  position:relative; aspect-ratio:1;
+  overflow:hidden; background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--tile-shadow);
+  transition:border-radius .2s, transform .12s;
 }
-.tile .cov{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .12s}
+.tile .cov{
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+  transition:transform .12s;
+}
 .tile:active .cov{transform:scale(.98)}
 
-/* 日式禅意：更克制，无重阴影，细边框 */
-body[data-theme="zen"] .tile{box-shadow:none;border:1px solid var(--border)}
-body[data-theme="zen"] #grid{padding:22px}
-
-/* 肌肉床白昼：直角+细黑框+硬朗 */
-body[data-theme="muscle"][data-mode="light"] .tile{border:1px solid #1f1f1f;box-shadow:none;border-radius:0}
-
-/* 肌肉床暗夜：饱满皮革软包块 */
+/* 肌肉床暗夜：把封面块做成饱满软包皮垫质感 */
 body[data-theme="muscle"][data-mode="dark"] .tile{
-  border-radius:16px;border:1px solid rgba(230,180,122,.28);
+  border:1px solid rgba(228,178,120,.28);
   box-shadow:
-    inset 0 3px 6px rgba(255,232,200,.24),
-    inset 0 -8px 14px rgba(24,10,2,.78),
-    inset 4px 0 7px rgba(38,16,4,.5),
-    inset -4px 0 7px rgba(38,16,4,.5),
+    inset 0 3px 6px rgba(255,228,190,.22),
+    inset 0 -7px 14px rgba(25,10,2,.75),
+    inset 3px 0 6px rgba(35,15,4,.5),
+    inset -3px 0 6px rgba(35,15,4,.5),
     0 6px 16px rgba(0,0,0,.65);
 }
 body[data-theme="muscle"][data-mode="dark"] .tile::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
+  content:''; position:absolute; inset:0; pointer-events:none;
   background:
-    linear-gradient(90deg, transparent 48%, rgba(30,12,3,.42) 50%, transparent 52%),
-    radial-gradient(ellipse at 32% 22%, rgba(255,236,206,.26), transparent 48%),
+    radial-gradient(ellipse at 32% 22%, rgba(255,235,205,.28), transparent 48%),
     linear-gradient(160deg, transparent 55%, rgba(20,8,2,.35));
 }
 
-/* 水光：水滴/毛玻璃光感 */
-body[data-theme="water"] .tile{
-  box-shadow:inset 0 1px 2px rgba(255,255,255,.55), 0 6px 18px rgba(30,80,95,.16);
-  border:1px solid rgba(255,255,255,.28);
-}
-
-/* 森林：圆润生机 */
-body[data-theme="forest"] .tile{
-  box-shadow:0 4px 12px rgba(50,90,30,.16);
-  border:1px solid rgba(100,160,70,.22);
-}
-
 .tile.add-tile{
-  display:flex;align-items:center;justify-content:center;
-  background:var(--surface);border:1px dashed var(--border);
-  color:var(--text2);box-shadow:none;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--surface);
+  border:1px dashed var(--border);
+  color:var(--text2);
+  box-shadow:none;
 }
 body[data-theme="muscle"][data-mode="dark"] .tile.add-tile{
-  background:rgba(42,26,14,.72);
-  border:1px dashed rgba(230,180,122,.48);
-  color:#d9b58c;
-  box-shadow:inset 0 0 16px rgba(0,0,0,.6);
+  background:rgba(45,28,15,.65);
+  border:1px dashed rgba(228,178,120,.45);
+  color:#d9b48a;
+  box-shadow:inset 0 0 14px rgba(0,0,0,.55);
 }
 
-/* ============ 沉浸全屏 ============ */
-#imm{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
-#imm.open{opacity:1;visibility:visible}
-#immBg{position:absolute;inset:0;background-size:cover;background-position:center}
-#immVignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.3),transparent 20%,transparent 70%,rgba(0,0,0,.62))}
-#imm::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:#000;opacity:0;transition:opacity 1.1s}
+/* 沉浸全屏 */
+#imm{
+  position:fixed; inset:0; z-index:50;
+  background:#000; overflow:hidden;
+  opacity:0; visibility:hidden;
+  transition:opacity .28s ease, visibility .28s ease;
+}
+#imm.open{opacity:1; visibility:visible}
+#immBg{
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+}
+#immVignette{
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.32), transparent 18%, transparent 72%, rgba(0,0,0,.62)),
+    radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.28) 100%);
+}
+#imm::after{
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
+  background:#000; opacity:0; transition:opacity 1.1s ease;
+}
 #imm.ending::after{opacity:.46}
-#immTap{position:absolute;inset:0;z-index:3}
+#immTap{position:absolute; inset:0; z-index:3}
 
-#immCtl{position:absolute;left:0;right:0;bottom:calc(var(--safe-b) + 22px);display:flex;justify-content:center;z-index:4;pointer-events:none;transition:opacity .35s}
+#immCtl{
+  position:absolute; left:0; right:0;
+  bottom:calc(var(--safe-b) + 22px);
+  display:flex; justify-content:center; align-items:center;
+  z-index:4; pointer-events:none;
+  transition:opacity .35s ease;
+}
 #imm.hideui #immCtl{opacity:0}
 
 .ctlbar{
-  pointer-events:auto;display:flex;align-items:center;gap:6px;
-  padding:7px 10px;border-radius:var(--ctl-radius);
-  background:var(--scrim);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid var(--border);box-shadow:0 8px 28px rgba(0,0,0,.18);
+  pointer-events:auto;
+  display:flex; align-items:center; gap:4px;
+  padding:6px 8px;
+  border-radius:999px;
+  background:var(--scrim);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  box-shadow:0 8px 30px rgba(0,0,0,.2);
 }
 .ctlbar button{
-  width:46px;height:46px;display:flex;align-items:center;justify-content:center;
-  color:var(--text);border-radius:999px;transition:background .15s,transform .1s;
+  width:46px; height:46px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text);
+  border-radius:999px;
+  transition:background .15s, transform .1s;
 }
-.ctlbar button:active{background:var(--accent-soft);transform:scale(.96)}
-.ctlbar .playbtn{width:54px;height:54px;background:var(--accent-soft)}
+.ctlbar button:active{background:var(--accent-soft); transform:scale(.96)}
+.ctlbar .playbtn{width:52px; height:52px; background:var(--accent-soft)}
 
-/* 日式极简控件：更轻 */
-body[data-theme="zen"] .ctlbar{box-shadow:none;border-color:var(--border)}
-body[data-theme="zen"] .ctlbar .playbtn{background:transparent;border:1px solid var(--border)}
-
-/* 水光控件：半透明水滴 */
-body[data-theme="water"] .ctlbar{
-  background:rgba(255,255,255,.22);
-  border:1px solid rgba(255,255,255,.45);
-  box-shadow:0 8px 26px rgba(20,70,85,.22), inset 0 1px 2px rgba(255,255,255,.55);
-}
-body[data-theme="water"][data-mode="dark"] .ctlbar{
-  background:rgba(25,55,68,.55);border-color:rgba(120,210,230,.35);
-}
-
-/* 森林控件：圆润 */
-body[data-theme="forest"] .ctlbar{
-  background:var(--scrim);border-color:var(--accent);box-shadow:0 6px 20px rgba(40,80,20,.2);
-}
-
-/* 肌肉床白昼：硬朗直角 */
-body[data-theme="muscle"][data-mode="light"] .ctlbar{
-  border-radius:4px;border-color:#1f1f1f;background:rgba(238,238,236,.92);
-}
-body[data-theme="muscle"][data-mode="light"] .ctlbar button{border-radius:2px}
-
-/* 肌肉床暗夜：多块独立鼓起皮革软包拼接的床头板控制条 */
+/* 肌肉床暗夜：真正饱满的焦糖肌肉软包控制条 */
 body[data-theme="muscle"][data-mode="dark"] .ctlbar{
-  border-radius:24px;
+  border-radius:20px;
   padding:10px 12px;
-  gap:10px;
+  gap:9px;
   background:
-    linear-gradient(180deg,#4d2d15 0%,#2e190a 52%,#1b0d04 100%);
-  border:2px solid #d69a5e;
+    linear-gradient(180deg, #dfa468 0%, #bc7b41 26%, #965a28 68%, #643a18 100%);
+  border:1px solid #e6b783;
   box-shadow:
-    inset 0 4px 8px rgba(255,226,188,.28),
-    inset 0 -10px 18px rgba(12,5,1,.85),
-    0 12px 30px rgba(0,0,0,.68);
-  backdrop-filter:none;-webkit-backdrop-filter:none;
+    inset 0 3px 5px rgba(255,235,208,.45),
+    inset 0 -8px 14px rgba(38,17,4,.72),
+    0 10px 26px rgba(0,0,0,.65);
+  backdrop-filter:none; -webkit-backdrop-filter:none;
 }
 body[data-theme="muscle"][data-mode="dark"] .ctlbar button{
-  width:52px;height:54px;
   border-radius:15px;
-  color:#2c1606;
+  color:#2b1506;
   background:
-    radial-gradient(ellipse at 50% 22%, rgba(255,246,230,.85), transparent 52%),
-    linear-gradient(180deg,#eab982 0%,#c8874b 50%,#8e5222 100%);
+    radial-gradient(ellipse at 50% 26%, rgba(255,242,220,.72), transparent 54%),
+    linear-gradient(180deg, #e7b27a 0%, #c4844a 54%, #8c5222 100%);
   box-shadow:
-    inset 0 4px 6px rgba(255,248,236,.72),
-    inset 0 -7px 12px rgba(42,18,3,.76),
-    inset 4px 0 8px rgba(58,26,6,.48),
-    inset -4px 0 8px rgba(58,26,6,.48),
-    0 4px 10px rgba(0,0,0,.55);
-  border:1px solid rgba(72,36,10,.75);
-  position:relative;
+    inset 0 3px 4px rgba(255,246,232,.62),
+    inset 0 -6px 10px rgba(46,20,4,.72),
+    inset 3px 0 6px rgba(58,26,6,.45),
+    inset -3px 0 6px rgba(58,26,6,.45),
+    0 3px 6px rgba(0,0,0,.45);
+  border:1px solid rgba(72,36,10,.7);
 }
-/* 皮垫竖向缝槽压线 */
-body[data-theme="muscle"][data-mode="dark"] .ctlbar button::before,
-body[data-theme="muscle"][data-mode="dark"] .ctlbar button::after{
-  content:'';position:absolute;top:6px;bottom:6px;width:2px;
-  background:rgba(38,16,3,.42);border-radius:2px;
-}
-body[data-theme="muscle"][data-mode="dark"] .ctlbar button::before{left:5px}
-body[data-theme="muscle"][data-mode="dark"] .ctlbar button::after{right:5px}
 body[data-theme="muscle"][data-mode="dark"] .ctlbar .playbtn{
-  width:64px;height:58px;border-radius:17px;
+  width:58px; height:56px;
+  border-radius:17px;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(255,250,240,.9), transparent 50%),
-    linear-gradient(180deg,#f2c48e 0%,#ce8d4f 50%,#925523 100%);
+    radial-gradient(ellipse at 50% 22%, rgba(255,248,235,.85), transparent 52%),
+    linear-gradient(180deg, #efc089 0%, #cb8b4e 52%, #915524 100%);
+  box-shadow:
+    inset 0 4px 6px rgba(255,250,240,.72),
+    inset 0 -7px 12px rgba(42,18,3,.76),
+    inset 4px 0 7px rgba(60,26,5,.45),
+    inset -4px 0 7px rgba(60,26,5,.45),
+    0 5px 12px rgba(0,0,0,.55);
 }
 
-/* ============ 抽屉 ============ */
-.mask{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* 抽屉 */
+.mask{
+  position:fixed; inset:0; z-index:90;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+}
 .sheet{
-  position:fixed;left:0;right:0;bottom:0;z-index:91;
-  background:var(--surface);color:var(--text);
-  border-top:1px solid var(--border);border-radius:20px 20px 0 0;
+  position:fixed; left:0; right:0; bottom:0; z-index:91;
+  background:var(--surface);
+  color:var(--text);
+  border-top:1px solid var(--border);
+  border-radius:20px 20px 0 0;
   padding:8px 0 calc(var(--safe-b) + 14px);
-  max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  box-shadow:0 -12px 40px rgba(0,0,0,.3);animation:sheetup .22s ease;
+  max-height:86vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  box-shadow:0 -12px 40px rgba(0,0,0,.3);
+  animation:sheetup .22s ease;
 }
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 .grab{width:34px;height:4px;border-radius:2px;background:var(--border);margin:4px auto 10px}
-.sheet h3{font-size:15px;font-weight:600;padding:4px 18px 10px;letter-spacing:.03em}
-.sec-label{padding:16px 18px 6px;font-size:11px;letter-spacing:.08em;color:var(--text2);text-transform:uppercase}
-.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.sheet h3{font-size:15px; font-weight:600; padding:4px 18px 10px; letter-spacing:.03em;}
+.sec-label{
+  padding:16px 18px 6px;
+  font-size:11px; letter-spacing:.08em;
+  color:var(--text2); text-transform:uppercase;
+}
+.row{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 16px;
+  border-bottom:1px solid var(--border);
+}
 .row:last-child{border-bottom:none}
-.thumb{width:46px;height:46px;border-radius:var(--tile-radius);background:var(--surface2);background-size:cover;background-position:center;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb{
+  width:46px;height:46px;border-radius:var(--radius);
+  background:var(--surface2); background-size:cover; background-position:center;
+  flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  font-size:18px; overflow:hidden;
+}
 .grow{flex:1;min-width:0}
 .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{font-size:11px;color:var(--text2);margin-top:2px}
-.ib{width:36px;height:36px;border-radius:8px;background:var(--surface2);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
-.ib:active{background:var(--accent-soft)}
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:6px 16px 4px}
-.seg.three{grid-template-columns:repeat(3,1fr)}
-.seg button{padding:12px 8px;border-radius:10px;background:var(--surface2);color:var(--text);font-size:13px;font-weight:600;border:1px solid transparent}
-.seg button.active{background:var(--accent-soft);border-color:var(--accent)}
-.fullbtn{display:block;width:calc(100% - 32px);margin:10px 16px 0;padding:13px;border-radius:10px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;text-align:center;border:1px solid var(--border)}
-.fullbtn.primary{background:var(--accent-soft);border-color:var(--accent)}
-.fullbtn.danger{color:#b84a3e}
-.note{padding:12px 18px 4px;font-size:11px;line-height:1.65;color:var(--text2)}
-
-/* 肌肉床暗夜抽屉也换成皮革软包顶边 */
-body[data-theme="muscle"][data-mode="dark"] .sheet{
-  background:#22140a;border-top:3px solid #d49a5e;
-  box-shadow:0 -8px 30px rgba(0,0,0,.7), inset 0 4px 10px rgba(255,220,180,.18);
+.ib{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface2); color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex:0 0 auto;
 }
+.ib:active{background:var(--accent-soft)}
+.seg{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:8px;
+  padding:6px 16px 4px;
+}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{
+  padding:12px 8px;
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--text);
+  font-size:13px; font-weight:600;
+  border:1px solid transparent;
+}
+.seg button.active{
+  background:var(--accent-soft);
+  border-color:var(--accent);
+}
+.fullbtn{
+  display:block; width:calc(100% - 32px);
+  margin:10px 16px 0; padding:13px;
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--text);
+  font-size:14px; font-weight:600;
+  text-align:center;
+  border:1px solid var(--border);
+}
+.fullbtn.primary{background:var(--accent-soft); border-color:var(--accent)}
+.fullbtn.danger{color:#b84a3e}
+.note{padding:12px 18px 4px; font-size:11px; line-height:1.65; color:var(--text2)}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translateX(-50%);z-index:120;padding:10px 16px;border-radius:999px;background:rgba(20,20,20,.84);color:#fff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{
+  position:fixed; left:50%; bottom:calc(var(--safe-b) + 90px);
+  transform:translateX(-50%);
+  z-index:120; padding:10px 16px;
+  border-radius:999px;
+  background:rgba(20,20,20,.84); color:#fff;
+  font-size:12px;
+  opacity:0; pointer-events:none;
+  transition:opacity .2s;
+}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -353,14 +436,14 @@ body[data-theme="muscle"][data-mode="dark"] .sheet{
   <div class="sec-label">深浅模式</div>
   <div class="seg three" id="modeSeg"></div>
 
-  <div class="sec-label">当前主题背景图</div>
+  <div class="sec-label">当前主题背景图（可选，存本地）</div>
   <div class="row" id="themeBgRow">
     <div class="thumb" id="themeBgThumb"></div>
     <div class="grow" id="themeBgSet">
       <div class="nm">选择高清背景图</div>
-      <div class="sub">从「文件」App 选图，原图上屏</div>
+      <div class="sub">从「文件」App 选图，原图无损上屏</div>
     </div>
-    <button class="ib" id="themeBgReset">↺</button>
+    <button class="ib" id="themeBgReset" title="恢复默认材质">↺</button>
   </div>
 
   <div class="sec-label">内置噪声封面</div>
@@ -401,28 +484,1238 @@ body[data-theme="muscle"][data-mode="dark"] .sheet{
 
 <script>
 'use strict';
-const APP_VER = '2.2.0';
-const SW_VER = 'wn-v8';
+const APP_VER = '2.1.0';
+const SW_VER = 'wn-v7';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fmtDur = s => { if (!s || !isFinite(s)) return '--:--'; s = Math.round(s); const m = Math.floor(s/60), r = s%60; return m + ':' + String(r).padStart(2,'0'); };
 
-/* IndexedDB */
-const DB_NAME='wn-app',DB_VER=2;let dbp=null;
-function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=()=>{const d=r.result;['sounds','files','covers','settings'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return dbp;}
-function op(store,mode,fn){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction(store,mode);const s=t.objectStore(store);const req=fn(s);if(req){req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);}else{t.oncomplete=()=>res();t.onerror=()=>rej(t.error);}}));}
-const getAll=s=>op(s,'readonly',st=>st.getAll());
-const getOne=(s,k)=>op(s,'readonly',st=>st.get(k));
-const putOne=(s,v)=>op(s,'readwrite',st=>st.put(v));
-const delOne=(s,k)=>op(s,'readwrite',st=>st.delete(k));
-const clearAll=s=>op(s,'readwrite',st=>st.clear());
+/* ================= IndexedDB ================= */
+const DB_NAME = 'wn-app', DB_VER = 2;
+let dbp = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      ['sounds','files','covers','settings'].forEach(s => {
+        if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' });
+      });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+function op(store, mode, fn) {
+  return db().then(d => new Promise((res, rej) => {
+    const t = d.transaction(store, mode);
+    const s = t.objectStore(store);
+    const req = fn(s);
+    if (req) { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }
+    else { t.oncomplete = () => res(); t.onerror = () => rej(t.error); }
+  }));
+}
+const getAll = s => op(s, 'readonly', st => st.getAll());
+const getOne = (s, k) => op(s, 'readonly', st => st.get(k));
+const putOne = (s, v) => op(s, 'readwrite', st => st.put(v));
+const delOne = (s, k) => op(s, 'readwrite', st => st.delete(k));
+const clearAll = s => op(s, 'readwrite', st => st.clear());
 
-const THEMES=[
-  {id:'zen',name:'完全现代日式极简 · 禅意青苔'},
-  {id:'muscle',name:'肌肉床'},
-  {id:'water',name:'柔情水光'},
-  {id:'forest',name:'童话元气森林'}
+/* ================= 数据状态 ================= */
+const THEMES = [
+  { id:'zen', name:'完全现代日式极简 · 禅意青苔' },
+  { id:'muscle', name:'肌肉床' },
+  { id:'water', name:'柔情水光' },
+  { id:'forest', name:'童话元气森林' }
 ];
-const defaultSettings=()=>({id:1,theme:'zen',mode
+const defaultSettings = () => ({
+  id: 1,
+  theme: 'zen',
+  mode: 'system',
+  mixNoise: 'off',
+  timerDefault: 30
+});
+const state = {
+  settings: null,
+  sounds: [],
+  current: null,
+  playing: false
+};
+const BUILTINS = [
+  { id:'__noise_white', name:'白噪', type:'white' },
+  { id:'__noise_pink', name:'粉噪', type:'pink' },
+  { id:'__noise_brown', name:'棕噪', type:'brown' }
+];
+const isBuiltin = id => typeof id === 'string' && id.startsWith('__noise_');
+const builtinOf = id => BUILTINS.find(b => b.id === id);
+
+function toast(msg, ms=1800) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+/* ================= 主题与程序化材质 ================= */
+const mqlDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function resolveMode() {
+  const m = state.settings?.mode || 'system';
+  if (m === 'light' || m === 'dark') return m;
+  return mqlDark && mqlDark.matches ? 'dark' : 'light';
+}
+function currentThemeKey() {
+  return (state.settings?.theme || 'zen') + '_' + resolveMode();
+}
+
+const THEME_ART = {};
+const customThemeBgURLs = {};
+function makeThemeArt(theme, mode) {
+  const key = theme + '_' + mode;
+  if (THEME_ART[key]) return THEME_ART[key];
+  const size = 640;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const w = size, h = size;
+
+  // 基底
+  const pal = {
+    zen_light: ['#f0eee5', '#dcd9cc', '#6f8165'],
+    zen_dark: ['#171b15', '#0d100c', '#6d8c62'],
+    muscle_light: ['#e4e4e1', '#c9c9c4', '#3a3a38'],
+    muscle_dark: ['#2a190c', '#120a04', '#cf8d4a'],
+    water_light: ['#e6f1f4', '#c9e0e6', '#5aa0b4'],
+    water_dark: ['#0d1c22', '#061015', '#4ab6cc'],
+    forest_light: ['#f1f5e6', '#d5e3bd', '#6ea348'],
+    forest_dark: ['#111a10', '#070d07', '#6ac045']
+  }[key] || ['#eee', '#ccc', '#555'];
+
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, pal[0]);
+  g.addColorStop(1, pal[1]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  if (theme === 'muscle' && mode === 'dark') {
+    // 肌肉床皮革绗缝大块：饱满鼓起 + 深缝 + 高光
+    ctx.fillStyle = '#1a0f07';
+    ctx.fillRect(0, 0, w, h);
+    const cols = 3, rows = 4;
+    const pad = 10;
+    const cw = w / cols, ch = h / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col * cw + pad, y = r * ch + pad;
+        const bw = cw - pad * 2, bh = ch - pad * 2;
+        const rr = 26;
+        // 软包垫主体径向渐变
+        const rg = ctx.createRadialGradient(x + bw*0.38, y + bh*0.28, 6, x + bw*0.5, y + bh*0.55, Math.max(bw,bh)*0.72);
+        rg.addColorStop(0, '#e2ac73');
+        rg.addColorStop(0.35, '#c38348');
+        rg.addColorStop(0.72, '#8d5223');
+        rg.addColorStop(1, '#4c2a11');
+        roundRect(ctx, x, y, bw, bh, rr);
+        ctx.fillStyle = rg;
+        ctx.fill();
+        // 外边缘内阴影
+        ctx.save();
+        roundRect(ctx, x, y, bw, bh, rr);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255,235,205,.38)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x+8, y+bh-10);
+        ctx.quadraticCurveTo(x+bw*0.5, y+4, x+bw-8, y+bh*0.35);
+        ctx.stroke();
+        // 底部深压影
+        const sg = ctx.createLinearGradient(0, y + bh*0.55, 0, y + bh);
+        sg.addColorStop(0, 'rgba(20,8,2,0)');
+        sg.addColorStop(1, 'rgba(18,7,2,.72)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(x, y + bh*0.5, bw, bh*0.5);
+        // 竖向肌肉槽缝
+        const midX = x + bw/2;
+        const lg = ctx.createLinearGradient(midX-8, 0, midX+8, 0);
+        lg.addColorStop(0, 'rgba(30,13,3,0)');
+        lg.addColorStop(.5, 'rgba(25,10,2,.55)');
+        lg.addColorStop(1, 'rgba(30,13,3,0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(midX-8, y, 16, bh);
+        ctx.restore();
+      }
+    }
+    // 皮革细粒噪点
+    addGrain(ctx, w, h, 10, .08);
+  } else if (theme === 'muscle' && mode === 'light') {
+    // 浅灰理性：哑光金属/水泥拉丝 + 结构细线
+    const sg = ctx.createLinearGradient(0, 0, w, 0);
+    sg.addColorStop(0, '#e7e7e4');
+    sg.addColorStop(.5, '#d8d8d3');
+    sg.addColorStop(1, '#e3e3df');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(80,80,78,.14)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 64) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    addGrain(ctx, w, h, 9, .06);
+  } else if (theme === 'zen') {
+    // 和纸 + 青苔/绿植光影
+    ctx.fillStyle = mode === 'light' ? '#f0eee5' : '#161a14';
+    ctx.fillRect(0, 0, w, h);
+    // 柔和苔藓/叶影
+    for (let i = 0; i < 16; i++) {
+      const x = (Math.sin(i*12.3) * 0.5 + 0.5) * w;
+      const y = (Math.cos(i*7.7) * 0.5 + 0.5) * h;
+      const rad = 60 + (i % 4) * 34;
+      const rg = ctx.createRadialGradient(x, y, 2, x, y, rad);
+      rg.addColorStop(0, mode === 'light' ? 'rgba(104,128,86,.22)' : 'rgba(120,155,98,.18)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+    }
+    // 纸纤维
+    addGrain(ctx, w, h, 12, mode === 'light' ? .06 : .08);
+    // 斜向自然光
+    const lg = ctx.createLinearGradient(0, 0, w, h);
+    lg.addColorStop(0, 'rgba(255,255,240,.22)');
+    lg.addColorStop(.5, 'rgba(255,255,240,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, w, h);
+  } else if (theme === 'water') {
+    // 水光焦散波纹
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const y = h*0.5 + Math.sin(x/70 + i*1.4)*45 + Math.cos(x/130 - i)*30 + (i-6)*24;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = mode === 'light'
+        ? `rgba(90,160,180,${0.22 - i*0.012})`
+        : `rgba(90,210,230,${0.28 - i*0.015})`;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    }
+    // 柔光斑
+    for (let i = 0; i < 8; i++) {
+      const x = (i*97 % w), y = (i*131 % h);
+      const rg = ctx.createRadialGradient(x, y, 2, x, y, 95);
+      rg.addColorStop(0, mode === 'light' ? 'rgba(255,255,255,.5)' : 'rgba(150,240,255,.28)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 95, 0, Math.PI*2); ctx.fill();
+    }
+    addGrain(ctx, w, h, 7, .04);
+  } else if (theme === 'forest') {
+    // 阳光斑驳 + 萤火/露珠
+    for (let i = 0; i < 26; i++) {
+      const x = (Math.sin(i*9.1)*0.5+0.5)*w;
+      const y = (Math.cos(i*5.3)*0.5+0.5)*h;
+      const rad = 24 + (i%5)*26;
+      const rg = ctx.createRadialGradient(x, y, 1, x, y, rad);
+      if (mode === 'light') {
+        rg.addColorStop(0, 'rgba(255,250,190,.55)');
+        rg.addColorStop(.4, 'rgba(130,195,80,.2)');
+      } else {
+        rg.addColorStop(0, 'rgba(190,255,120,.42)');
+        rg.addColorStop(.5, 'rgba(80,170,60,.16)');
+      }
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+    }
+    addGrain(ctx, w, h, 10, .06);
+  }
+
+  const url = c.toDataURL('image/jpeg', 0.86);
+  THEME_ART[key] = url;
+  return url;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function addGrain(ctx, w, h, strength, alpha) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * strength;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i+1] = Math.max(0, Math.min(255, d[i+1] + n));
+    d[i+2] = Math.max(0, Math.min(255, d[i+2] + n));
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+async function loadCustomThemeBgs() {
+  const covers = await getAll('covers');
+  for (const c of covers) {
+    if (c.id.startsWith('__bg_')) {
+      const key = c.id.slice(5);
+      if (customThemeBgURLs[key]) URL.revokeObjectURL(customThemeBgURLs[key]);
+      customThemeBgURLs[key] = URL.createObjectURL(c.blob);
+    }
+  }
+}
+function getThemeBgSrc() {
+  const key = currentThemeKey();
+  if (customThemeBgURLs[key]) return customThemeBgURLs[key];
+  return makeThemeArt(state.settings?.theme || 'zen', resolveMode());
+}
+function applyTheme() {
+  const mode = resolveMode();
+  document.body.dataset.theme = state.settings?.theme || 'zen';
+  document.body.dataset.mode = mode;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#f2f0e8';
+    meta.setAttribute('content', bg);
+  }
+  const src = getThemeBgSrc();
+  $('browseBg').style.backgroundImage = `url(${src})`;
+}
+if (mqlDark) {
+  const onSys = () => { if ((state.settings?.mode || 'system') === 'system') applyTheme(); };
+  if (mqlDark.addEventListener) mqlDark.addEventListener('change', onSys);
+  else if (mqlDark.addListener) mqlDark.addListener(onSys);
+}
+
+/* ================= Logo（双声拍人物中景+声波+胸口光点） ================= */
+function buildLogoDataURL(size=512) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const w = size, h = size;
+  const bg = ctx.createRadialGradient(w*.5, h*.42, w*.05, w*.5, h*.5, w*.75);
+  bg.addColorStop(0, '#0f5c69');
+  bg.addColorStop(.5, '#073a44');
+  bg.addColorStop(1, '#031b21');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+
+  // 电路微光
+  ctx.save(); ctx.globalAlpha=.26; ctx.strokeStyle='#35c9d6'; ctx.lineWidth=1;
+  for (let i=0;i<14;i++){
+    const y = h*(0.08+i*0.06);
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w*(0.12+Math.sin(i)*0.04),y); ctx.lineTo(w*(0.2+Math.cos(i)*0.03),y+12); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 声波
+  const cx = w*.5, cy = h*.52;
+  for (let k=0;k<9;k++){
+    const r = w*(0.14+k*0.072);
+    ctx.beginPath();
+    for (let a=-Math.PI*0.95;a<=-Math.PI*0.05;a+=0.04){
+      const wave = Math.sin(a*18)*w*0.018*(1+k*0.08);
+      const x = cx + Math.cos(a)*(r+wave);
+      const y = cy + Math.sin(a)*(r*0.72+wave*0.5);
+      if (a===-Math.PI*0.95) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = `rgba(52,224,232,${0.55-k*0.045})`;
+    ctx.lineWidth = Math.max(1.5, w*0.006*(1-k*0.06));
+    ctx.stroke();
+  }
+
+  // 胸口光晕
+  const chestY = h*0.72;
+  const halo = ctx.createRadialGradient(cx, chestY, 2, cx, chestY, w*0.28);
+  halo.addColorStop(0,'rgba(215,255,255,.95)');
+  halo.addColorStop(.25,'rgba(80,235,240,.55)');
+  halo.addColorStop(1,'rgba(10,90,100,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, chestY, w*0.28, 0, Math.PI*2); ctx.fill();
+
+  // 人物中景完整轮廓
+  ctx.fillStyle = '#05222a';
+  ctx.beginPath();
+  ctx.moveTo(cx-w*0.16, chestY+h*0.03);
+  ctx.quadraticCurveTo(cx-w*0.13, chestY-h*0.02, cx-w*0.055, chestY-h*0.04);
+  ctx.lineTo(cx-w*0.045, chestY-h*0.075);
+  ctx.lineTo(cx-w*0.075, chestY-h*0.095);
+  ctx.quadraticCurveTo(cx-w*0.085, chestY-h*0.19, cx, chestY-h*0.21);
+  ctx.quadraticCurveTo(cx+w*0.085, chestY-h*0.19, cx+w*0.075, chestY-h*0.095);
+  ctx.lineTo(cx+w*0.045, chestY-h*0.075);
+  ctx.lineTo(cx+w*0.055, chestY-h*0.04);
+  ctx.quadraticCurveTo(cx+w*0.13, chestY-h*0.02, cx+w*0.16, chestY+h*0.03);
+  ctx.lineTo(cx+w*0.19, h);
+  ctx.lineTo(cx-w*0.19, h);
+  ctx.closePath(); ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(cx, chestY-h*0.155, w*0.068, w*0.082, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx-w*0.07, chestY-h*0.15, w*0.013, w*0.022, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+w*0.07, chestY-h*0.15, w*0.013, w*0.022, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillRect(cx-w*0.036, chestY-h*0.115, w*0.072, h*0.065);
+
+  ctx.strokeStyle='rgba(65,232,238,.45)'; ctx.lineWidth=Math.max(1.5,w*0.005);
+  ctx.beginPath(); ctx.ellipse(cx, chestY-h*0.155, w*0.068, w*0.082, 0, Math.PI*1.05, Math.PI*1.95); ctx.stroke();
+
+  ctx.save(); ctx.translate(cx, chestY);
+  for (let i=0;i<16;i++){
+    const ang=(i/16)*Math.PI*2;
+    const len=i%2===0?w*0.085:w*0.045;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ang)*len, Math.sin(ang)*len*0.85);
+    ctx.strokeStyle=i%2===0?'rgba(220,255,255,.85)':'rgba(90,235,240,.45)';
+    ctx.lineWidth=i%2===0?2:1; ctx.stroke();
+  }
+  ctx.fillStyle='#e9ffff'; ctx.beginPath(); ctx.arc(0,0,w*0.014,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  return c.toDataURL('image/png');
+}
+
+/* ================= 默认纸纹缩略图 ================= */
+const DEFAULT_THUMBS = {};
+function initDefaultThumbs() {
+  const palettes = {
+    white: { base:[219,220,217], grain:14, warm:0 },
+    pink:  { base:[226,197,196], grain:12, warm:2 },
+    brown: { base:[184,160,132], grain:16, warm:6 }
+  };
+  Object.keys(palettes).forEach(kind => {
+    const size = 320;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    const { base, grain, warm } = palettes[kind];
+    const img = ctx.createImageData(size, size);
+    for (let y=0; y<size; y++) {
+      for (let x=0; x<size; x++) {
+        const nx = x/size - .5, ny = y/size - .5;
+        // 柔和纸面明暗 + 双尺度颗粒
+        const light = 1 - (nx*nx + ny*ny)*0.16 + Math.sin((x+y)/size*Math.PI)*0.02;
+        const g = (Math.random()-0.5)*grain + (Math.random()-0.5)*grain*0.45;
+        const p = (y*size + x)*4;
+        img.data[p]   = Math.max(0, Math.min(255, base[0]*light + g));
+        img.data[p+1] = Math.max(0, Math.min(255, base[1]*light + g - warm*0.2));
+        img.data[p+2] = Math.max(0, Math.min(255, base[2]*light + g - warm*0.5));
+        img.data[p+3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    // 轻暗角
+    const vg = ctx.createRadialGradient(size/2,size/2,size*0.2,size/2,size/2,size*0.75);
+    vg.addColorStop(0,'rgba(0,0,0,0)');
+    vg.addColorStop(1,'rgba(0,0,0,.12)');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,size,size);
+    DEFAULT_THUMBS[kind] = c.toDataURL('image/jpeg', 0.9);
+  });
+}
+
+/* ================= 噪声生成 ================= */
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function writeWavHeader(sampleRate, dataLenBytes) {
+  const buf = new ArrayBuffer(44);
+  const v = new DataView(buf);
+  const ws = (o,s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  ws(0,'RIFF'); v.setUint32(4,36+dataLenBytes,true); ws(8,'WAVE');
+  ws(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sampleRate,true); v.setUint32(28,sampleRate*2,true);
+  v.setUint16(32,2,true); v.setUint16(34,16,true);
+  ws(36,'data'); v.setUint32(40,dataLenBytes,true);
+  return buf;
+}
+const noiseBlobCache = new Map();
+const NOISE_SR = 22050, NOISE_DUR = 60, NOISE_XF = 2, NOISE_WARM = 1.5;
+function generateNoiseBlobSync(type) {
+  if (noiseBlobCache.has(type)) return noiseBlobCache.get(type);
+  const N = NOISE_SR * NOISE_DUR;
+  const F = NOISE_SR * NOISE_XF;
+  const W = Math.floor(NOISE_SR * NOISE_WARM);
+  const total = N + F + W;
+  const raw = new Float32Array(total);
+  const rand = mulberry32(type==='white'?1001:type==='pink'?2002:3003);
+
+  if (type === 'white') {
+    for (let i=0;i<total;i++) raw[i] = rand()*2-1;
+  } else if (type === 'pink') {
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i=0;i<total;i++) {
+      const w = rand()*2-1;
+      b0 = 0.99886*b0 + w*0.0555179;
+      b1 = 0.99332*b1 + w*0.0750759;
+      b2 = 0.96900*b2 + w*0.1538520;
+      b3 = 0.86650*b3 + w*0.3104856;
+      b4 = 0.55000*b4 + w*0.5329522;
+      b5 = -0.7616*b5 - w*0.0168980;
+      raw[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362)*0.11;
+      b6 = w*0.115926;
+    }
+  } else {
+    let last = 0;
+    for (let i=0;i<total;i++) {
+      const w = rand()*2-1;
+      last = (last + 0.02*w)/1.02;
+      raw[i] = last*3.5;
+    }
+  }
+
+  const hpA = 1 / (1 + 2*Math.PI*20/NOISE_SR);
+  let prevIn = 0, prevOut = 0;
+  for (let i=0;i<total;i++) {
+    const x = raw[i];
+    const y = hpA*(prevOut + x - prevIn);
+    prevIn = x; prevOut = y; raw[i] = y;
+  }
+
+  const out = new Float32Array(N);
+  const start = W;
+  for (let i=0;i<N;i++) out[i] = raw[start+i];
+  for (let i=0;i<F;i++) {
+    const t = i/F;
+    const s = Math.sin(t*Math.PI/2), c = Math.cos(t*Math.PI/2);
+    out[i] = raw[start+i]*s + raw[start+N+i]*c;
+  }
+
+  let sumSq = 0, peak = 0;
+  for (let i=0;i<N;i++) {
+    const v = out[i];
+    sumSq += v*v;
+    const av = v<0?-v:v;
+    if (av > peak) peak = av;
+  }
+  const rms = Math.sqrt(sumSq/N) || 1;
+  let gain = 0.12/rms;
+  const scaledPeak = peak*gain;
+  const CEIL = 0.891;
+  if (scaledPeak > CEIL) gain *= CEIL/scaledPeak;
+
+  const pcm = new Int16Array(N);
+  for (let i=0;i<N;i++) {
+    let v = out[i]*gain;
+    if (v>1) v=1; else if (v<-1) v=-1;
+    pcm[i] = v<0 ? Math.round(v*32768) : Math.round(v*32767);
+  }
+  const header = writeWavHeader(NOISE_SR, pcm.byteLength);
+  const blob = new Blob([header, pcm.buffer], { type:'audio/wav' });
+  noiseBlobCache.set(type, blob);
+  putOne('files', { id:'__noise_'+type, blob }).catch(()=>{});
+  return blob;
+}
+
+/* ================= 音频元素 ================= */
+const mainA = new Audio(); mainA.loop = true; mainA.preload = 'auto';
+const mixA = new Audio(); mixA.loop = true; mixA.preload = 'auto';
+
+const fileURLs = new Map();
+const coverURLs = new Map();
+const builtinCoverURLs = {};
+
+async function prefetchFileURLs() {
+  const files = await getAll('files');
+  for (const f of files) {
+    if (f.id.startsWith('__noise_')) {
+      if (f.blob) noiseBlobCache.set(f.id.replace('__noise_',''), f.blob);
+      continue;
+    }
+    if (!fileURLs.has(f.id)) fileURLs.set(f.id, URL.createObjectURL(f.blob));
+  }
+}
+async function loadCustomCovers() {
+  const covers = await getAll('covers');
+  for (const c of covers) {
+    if (c.id.startsWith('__bg_')) continue;
+    if (c.id.startsWith('__')) {
+      const kind = c.id.replace('__','');
+      if (builtinCoverURLs[kind]) URL.revokeObjectURL(builtinCoverURLs[kind]);
+      builtinCoverURLs[kind] = URL.createObjectURL(c.blob);
+    }
+  }
+}
+function builtinCoverSrc(kind) {
+  return builtinCoverURLs[kind] || DEFAULT_THUMBS[kind];
+}
+function soundCoverSrc(s) {
+  if (s.coverBlob) {
+    if (!coverURLs.has(s.id)) coverURLs.set(s.id, URL.createObjectURL(s.coverBlob));
+    return coverURLs.get(s.id);
+  }
+  return '';
+}
+
+/* ================= 加载与渲染 ================= */
+async function loadState() {
+  state.settings = Object.assign(defaultSettings(), (await getOne('settings', 1)) || {});
+  const sounds = await getAll('sounds');
+  const files = await getAll('files');
+  const audioIds = new Set(files.map(f => f.id));
+  sounds.forEach(s => { s.missing = !audioIds.has(s.id); });
+  sounds.sort((a,b) => (a.order||0) - (b.order||0));
+  state.sounds = sounds;
+  await prefetchFileURLs();
+  await loadCustomCovers();
+  await loadCustomThemeBgs();
+  applyTheme();
+}
+
+function renderGrid() {
+  const grid = $('grid');
+  grid.innerHTML = '';
+
+  BUILTINS.forEach(b => {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    const cov = document.createElement('div');
+    cov.className = 'cov';
+    cov.style.backgroundImage = `url(${builtinCoverSrc(b.type)})`;
+    t.appendChild(cov);
+    t.onclick = () => openImm(b.id);
+    grid.appendChild(t);
+  });
+
+  state.sounds.forEach(s => {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    const cov = document.createElement('div');
+    cov.className = 'cov';
+    const src = soundCoverSrc(s);
+    if (src) cov.style.backgroundImage = `url(${src})`;
+    else cov.style.background = 'linear-gradient(145deg, var(--surface2), var(--surface))';
+    t.appendChild(cov);
+    t.onclick = () => openImm(s.id);
+    grid.appendChild(t);
+  });
+
+  const add = document.createElement('div');
+  add.className = 'tile add-tile';
+  add.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+  add.onclick = () => { audioTargetId = null; $('fileAudio').click(); };
+  grid.appendChild(add);
+}
+
+/* ================= 管理抽屉 ================= */
+function openMgr() {
+  renderMgr();
+  $('mgrMask').classList.remove('hidden');
+  $('mgrSheet').classList.remove('hidden');
+  $('verNote').innerHTML = `版本 ${APP_VER} · 纯本地离线 · 音量请用设备音量键。<br>主题背景图与封面可随时从「文件」App 换高清原图，存本地 IndexedDB。`;
+}
+function closeMgr() {
+  $('mgrMask').classList.add('hidden');
+  $('mgrSheet').classList.add('hidden');
+}
+function renderMgr() {
+  const ts = $('themeSeg'); ts.innerHTML = '';
+  THEMES.forEach(th => {
+    const b = document.createElement('button');
+    b.textContent = th.name;
+    b.className = state.settings.theme === th.id ? 'active' : '';
+    b.onclick = async () => {
+      state.settings.theme = th.id;
+      await putOne('settings', state.settings);
+      applyTheme();
+      renderMgr();
+    };
+    ts.appendChild(b);
+  });
+
+  const ms = $('modeSeg'); ms.innerHTML = '';
+  [['system','跟随系统'],['light','白昼'],['dark','暗夜']].forEach(([k,n]) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = state.settings.mode === k ? 'active' : '';
+    b.onclick = async () => {
+      state.settings.mode = k;
+      await putOne('settings', state.settings);
+      applyTheme();
+      renderMgr();
+    };
+    ms.appendChild(b);
+  });
+
+  // 当前主题背景预览
+  const tb = $('themeBgThumb');
+  tb.style.backgroundImage = `url(${getThemeBgSrc()})`;
+  $('themeBgSet').onclick = () => $('fileThemeBg').click();
+  $('themeBgReset').onclick = async () => {
+    const key = currentThemeKey();
+    if (!customThemeBgURLs[key]) return;
+    if (!confirm('恢复程序化默认材质？')) return;
+    URL.revokeObjectURL(customThemeBgURLs[key]);
+    delete customThemeBgURLs[key];
+    await delOne('covers', '__bg_' + key);
+    applyTheme(); renderMgr();
+  };
+
+  const bl = $('builtinList'); bl.innerHTML = '';
+  BUILTINS.forEach(b => {
+    const row = document.createElement('div'); row.className = 'row';
+    const th = document.createElement('div'); th.className = 'thumb';
+    th.style.backgroundImage = `url(${builtinCoverSrc(b.type)})`;
+    th.onclick = () => { coverTargetId = '__' + b.type; builtinCoverTarget = b.type; $('fileCover').click(); };
+    const grow = document.createElement('div'); grow.className = 'grow';
+    grow.innerHTML = `<div class="nm">${b.name}</div><div class="sub">点缩略图换高清封面 · 点这里恢复默认纸纹</div>`;
+    grow.onclick = () => resetBuiltinCover(b.type);
+    row.append(th, grow);
+    bl.appendChild(row);
+  });
+
+  const ml = $('mgrList'); ml.innerHTML = '';
+  state.sounds.forEach(s => {
+    const row = document.createElement('div'); row.className = 'row';
+    const th = document.createElement('div'); th.className = 'thumb';
+    const src = soundCoverSrc(s);
+    if (src) th.style.backgroundImage = `url(${src})`;
+    else th.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    th.onclick = () => { coverTargetId = s.id; builtinCoverTarget = null; $('fileCover').click(); };
+
+    const grow = document.createElement('div'); grow.className = 'grow';
+    grow.innerHTML = `<div class="nm">${esc(s.name)}</div><div class="sub">${fmtDur(s.duration)}${s.missing ? ' · 缺音频，点击补' : ''}</div>`;
+    grow.onclick = () => {
+      if (s.missing) { audioTargetId = s.id; $('fileAudio').click(); }
+      else renameSound(s);
+    };
+
+    const up = mkIconBtn('↑', () => moveSound(s.id, -1));
+    const dn = mkIconBtn('↓', () => moveSound(s.id, 1));
+    const ed = mkIconBtn('✎', () => renameSound(s));
+    const rm = mkIconBtn('🗑', () => delSound(s.id));
+    row.append(th, grow, up, dn, ed, rm);
+    ml.appendChild(row);
+  });
+  if (!state.sounds.length) {
+    const d = document.createElement('div'); d.className = 'note';
+    d.textContent = '还没有导入音景。上面三块白/粉/棕噪是内置的，可直接播放；点缩略图可换高清封面。';
+    ml.appendChild(d);
+  }
+}
+function mkIconBtn(txt, fn) {
+  const b = document.createElement('button');
+  b.className = 'ib'; b.textContent = txt; b.onclick = fn;
+  return b;
+}
+async function resetBuiltinCover(kind) {
+  if (!builtinCoverURLs[kind]) return;
+  if (!confirm('恢复默认缩略图？')) return;
+  URL.revokeObjectURL(builtinCoverURLs[kind]);
+  delete builtinCoverURLs[kind];
+  await delOne('covers', '__' + kind);
+  renderGrid(); renderMgr();
+}
+async function renameSound(s) {
+  const v = prompt('音景名称', s.name);
+  if (v === null) return;
+  const nv = v.trim(); if (!nv) return;
+  s.name = nv;
+  await putOne('sounds', stripBlob(s));
+  renderGrid(); renderMgr();
+}
+function stripBlob(s) {
+  const o = { id:s.id, name:s.name, duration:s.duration, order:s.order, createdAt:s.createdAt, mime:s.mime };
+  if (s.coverBlob) o.coverBlob = s.coverBlob;
+  return o;
+}
+async function moveSound(id, dir) {
+  const arr = state.sounds;
+  const i = arr.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (j<0 || j>=arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  for (let k=0;k<arr.length;k++) {
+    arr[k].order = k;
+    await putOne('sounds', stripBlob(arr[k]));
+  }
+  renderGrid(); renderMgr();
+}
+async function delSound(id) {
+  if (!confirm('删除这个音景？')) return;
+  if (state.current === id) closeImm(true);
+  await delOne('sounds', id);
+  await delOne('files', id);
+  if (coverURLs.has(id)) { URL.revokeObjectURL(coverURLs.get(id)); coverURLs.delete(id); }
+  if (fileURLs.has(id)) { URL.revokeObjectURL(fileURLs.get(id)); fileURLs.delete(id); }
+  state.sounds = state.sounds.filter(x => x.id !== id);
+  renderGrid(); renderMgr();
+}
+
+/* ================= 导入音频/封面/背景 ================= */
+let audioTargetId = null;
+function readDuration(blob) {
+  return new Promise(res => {
+    const u = URL.createObjectURL(blob);
+    const a = new Audio();
+    let done = false;
+    const fin = v => { if (done) return; done = true; URL.revokeObjectURL(u); res(v); };
+    a.onloadedmetadata = () => fin(isFinite(a.duration)?a.duration:0);
+    a.onerror = () => fin(0);
+    setTimeout(() => fin(0), 4000);
+    a.src = u;
+  });
+}
+async function handleAudioFiles(files) {
+  if (!files || !files.length) return;
+  if (audioTargetId) {
+    const s = state.sounds.find(x => x.id === audioTargetId);
+    const f = files[0];
+    audioTargetId = null;
+    if (s) {
+      s.mime = f.type;
+      s.duration = await readDuration(f);
+      s.missing = false;
+      await putOne('files', { id:s.id, blob:f });
+      await putOne('sounds', stripBlob(s));
+      if (fileURLs.has(s.id)) URL.revokeObjectURL(fileURLs.get(s.id));
+      fileURLs.set(s.id, URL.createObjectURL(f));
+      renderGrid(); renderMgr();
+    }
+    return;
+  }
+  toast('正在导入…', 1200);
+  for (const f of files) {
+    const id = uid();
+    const name = f.name.replace(/\.[^.]+$/, '');
+    const dur = await readDuration(f);
+    const s = { id, name, duration:dur, order:Date.now()+Math.random(), createdAt:Date.now(), mime:f.type };
+    await putOne('files', { id, blob:f });
+    await putOne('sounds', s);
+    fileURLs.set(id, URL.createObjectURL(f));
+  }
+  await loadState();
+  renderGrid();
+  toast('导入完成');
+}
+
+let coverTargetId = null;
+let builtinCoverTarget = null;
+async function handleCoverFile(f) {
+  if (!f) return;
+  if (builtinCoverTarget) {
+    const kind = builtinCoverTarget;
+    builtinCoverTarget = null;
+    await putOne('covers', { id:'__'+kind, blob:f });
+    if (builtinCoverURLs[kind]) URL.revokeObjectURL(builtinCoverURLs[kind]);
+    builtinCoverURLs[kind] = URL.createObjectURL(f);
+    renderGrid(); renderMgr();
+    return;
+  }
+  if (!coverTargetId) return;
+  const s = state.sounds.find(x => x.id === coverTargetId);
+  coverTargetId = null;
+  if (!s) return;
+  if (coverURLs.has(s.id)) { URL.revokeObjectURL(coverURLs.get(s.id)); coverURLs.delete(s.id); }
+  s.coverBlob = f;
+  await putOne('sounds', stripBlob(s));
+  renderGrid(); renderMgr();
+}
+async function handleThemeBgFile(f) {
+  if (!f) return;
+  const key = currentThemeKey();
+  await putOne('covers', { id:'__bg_'+key, blob:f });
+  if (customThemeBgURLs[key]) URL.revokeObjectURL(customThemeBgURLs[key]);
+  customThemeBgURLs[key] = URL.createObjectURL(f);
+  applyTheme(); renderMgr();
+  toast('主题背景已更新');
+}
+
+/* ================= 全屏沉浸控制 ================= */
+let hideT = null;
+let closeT = null;
+
+function showUI() {
+  $('imm').classList.remove('hideui');
+  clearTimeout(hideT);
+  if (state.playing) hideT = setTimeout(() => $('imm').classList.add('hideui'), 5000);
+}
+function setPlayIcon(playing) {
+  $('icPause').classList.toggle('hidden', !playing);
+  $('icPlay').classList.toggle('hidden', playing);
+}
+function setMediaSession(title) {
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist:'白噪音' });
+      navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
+    } catch(e){}
+  }
+}
+
+function openImm(id) {
+  clearTimeout(closeT);
+  const isB = isBuiltin(id);
+  const s = isB ? null : state.sounds.find(x => x.id === id);
+  if (!isB) {
+    if (!s) return;
+    if (s.missing) { alert('缺少音频，请在管理里补上音频'); return; }
+  }
+
+  try { mainA.pause(); } catch(e){}
+  state.current = id;
+  const bg = $('immBg');
+
+  if (isB) {
+    const b = builtinOf(id);
+    bg.style.backgroundImage = `url(${builtinCoverSrc(b.type)})`;
+    bg.style.backgroundSize = 'cover';
+    bg.style.backgroundRepeat = 'no-repeat';
+    bg.style.backgroundPosition = 'center';
+    const blob = noiseBlobCache.get(b.type) || generateNoiseBlobSync(b.type);
+    const url = URL.createObjectURL(blob);
+    mainA.src = url;
+    mainA.dataset.tempUrl = url;
+    $('immMix').classList.add('hidden');
+    setMediaSession(b.name);
+  } else {
+    const url = fileURLs.get(id);
+    if (url) mainA.src = url;
+    else {
+      getOne('files', id).then(rec => {
+        if (!rec || !rec.blob) return;
+        const u = URL.createObjectURL(rec.blob);
+        fileURLs.set(id, u);
+        mainA.src = u;
+        if (state.current === id) mainA.play().catch(()=>{});
+      });
+    }
+    const src = soundCoverSrc(s);
+    if (src) {
+      bg.style.backgroundImage = `url(${src})`;
+      bg.style.backgroundSize = 'cover';
+      bg.style.backgroundRepeat = 'no-repeat';
+      bg.style.backgroundPosition = 'center';
+    } else {
+      bg.style.backgroundImage = `url(${getThemeBgSrc()})`;
+      bg.style.backgroundSize = 'cover';
+    }
+    $('immMix').classList.remove('hidden');
+    setMediaSession(s.name);
+    applyMixNoise();
+  }
+
+  $('imm').classList.add('open');
+  $('imm').classList.remove('paused','ending','hideui');
+  state.playing = true;
+  setPlayIcon(true);
+  updateTimerBtn();
+  showUI();
+  const p = mainA.play();
+  if (p && p.catch) p.catch(()=>{});
+}
+
+function closeImm(force) {
+  clearTimeout(closeT);
+  $('imm').classList.remove('open');
+  const doClose = () => {
+    mainA.pause();
+    mixA.pause();
+    if (mainA.dataset.tempUrl) {
+      URL.revokeObjectURL(mainA.dataset.tempUrl);
+      delete mainA.dataset.tempUrl;
+    }
+    if (mixA.dataset.tempUrl) {
+      URL.revokeObjectURL(mixA.dataset.tempUrl);
+      delete mixA.dataset.tempUrl;
+    }
+    state.playing = false;
+    state.current = null;
+    clearTimeout(hideT);
+    clearTimer();
+    setPlayIcon(false);
+    $('imm').classList.remove('ending','paused','hideui');
+  };
+  if (force) doClose();
+  else closeT = setTimeout(doClose, 260);
+}
+
+function togglePlay() {
+  if (!state.current) return;
+  if (state.playing) {
+    mainA.pause(); mixA.pause();
+    state.playing = false;
+    setPlayIcon(false);
+    clearTimeout(hideT);
+    $('imm').classList.remove('hideui');
+  } else {
+    mainA.play().catch(()=>{});
+    if (state.settings.mixNoise && state.settings.mixNoise !== 'off' && !isBuiltin(state.current)) {
+      mixA.play().catch(()=>{});
+    }
+    state.playing = true;
+    setPlayIcon(true);
+    showUI();
+  }
+}
+
+/* ================= 叠加底噪 ================= */
+function applyMixNoise() {
+  const kind = state.settings.mixNoise || 'off';
+  if (kind === 'off' || isBuiltin(state.current)) {
+    mixA.pause();
+    return;
+  }
+  const blob = noiseBlobCache.get(kind) || generateNoiseBlobSync(kind);
+  if (mixA.dataset.tempUrl) URL.revokeObjectURL(mixA.dataset.tempUrl);
+  const url = URL.createObjectURL(blob);
+  mixA.src = url;
+  mixA.dataset.tempUrl = url;
+  if (state.playing) mixA.play().catch(()=>{});
+}
+function buildMixSheet() {
+  const el = $('mixOpts'); el.innerHTML = '';
+  [['off','关闭'],['white','白噪'],['pink','粉噪'],['brown','棕噪']].forEach(([k,n]) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = (state.settings.mixNoise||'off') === k ? 'active' : '';
+    b.onclick = async () => {
+      state.settings.mixNoise = k;
+      await putOne('settings', state.settings);
+      closeSheet('mixMask','mixSheet');
+      applyMixNoise();
+    };
+    el.appendChild(b);
+  });
+}
+
+/* ================= 定时器 ================= */
+let timerTimeout = null, timerTick = null, timerEndAt = 0;
+function updateTimerBtn() {
+  const btn = $('immTimer');
+  if (!btn) return;
+  if (!timerEndAt) {
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M9 3h6"/></svg>`;
+    btn.style.width=''; btn.style.padding=''; btn.style.fontSize='';
+    $('imm').classList.remove('ending');
+    return;
+  }
+  const left = Math.max(0, timerEndAt - Date.now());
+  const m = Math.floor(left/60000), s = Math.floor((left%60000)/1000);
+  btn.textContent = `${m}:${String(s).padStart(2,'0')}`;
+  btn.style.width='auto'; btn.style.padding='0 10px'; btn.style.fontSize='12px';
+  if (left <= 10000 && left > 0) {
+    $('imm').classList.add('ending');
+    $('imm').classList.remove('hideui');
+    clearTimeout(hideT);
+  } else if (left > 10000) {
+    $('imm').classList.remove('ending');
+  }
+}
+function clearTimer() {
+  clearTimeout(timerTimeout); clearInterval(timerTick);
+  timerTimeout = null; timerTick = null; timerEndAt = 0;
+  updateTimerBtn();
+}
+function finishTimer() {
+  mainA.pause(); mixA.pause();
+  state.playing = false;
+  setPlayIcon(false);
+  $('imm').classList.add('paused');
+  $('imm').classList.remove('ending');
+  clearTimeout(hideT);
+  $('imm').classList.remove('hideui');
+  timerTimeout = null; if (timerTick) clearInterval(timerTick); timerTick = null; timerEndAt = 0;
+  updateTimerBtn();
+}
+function setTimer(min) {
+  clearTimer();
+  if (!min) return;
+  timerEndAt = Date.now() + min*60000;
+  timerTimeout = setTimeout(finishTimer, min*60000);
+  timerTick = setInterval(updateTimerBtn, 1000);
+  updateTimerBtn();
+}
+function buildTimerSheet() {
+  const opts = [['关闭',0],['15 分钟',15],['30 分钟',30],['60 分钟',60],['90 分钟',90]];
+  const el = $('tmOpts'); el.innerHTML = '';
+  opts.forEach(([n,m]) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.onclick = () => { setTimer(m); closeSheet('tmMask','tmSheet'); };
+    el.appendChild(b);
+  });
+}
+
+/* ================= 抽屉 ================= */
+function openSheet(maskId, sheetId) { $(maskId).classList.remove('hidden'); $(sheetId).classList.remove('hidden'); }
+function closeSheet(maskId, sheetId) { $(maskId).classList.add('hidden'); $(sheetId).classList.add('hidden'); }
+
+/* ================= 备份 ================= */
+function blobToDataURL(b) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(b);
+  });
+}
+function dataURLToBlob(d) {
+  const [h, b64] = d.split(',');
+  const mime = (h.match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type:mime });
+}
+async function exportBackup() {
+  const out = { app:'wn', ver:2, exportedAt:new Date().toISOString(), settings:state.settings, sounds:[], covers:{} };
+  for (const s of state.sounds) {
+    const item = { id:s.id, name:s.name, order:s.order, duration:s.duration, mime:s.mime };
+    if (s.coverBlob) item.cover = await blobToDataURL(s.coverBlob);
+    out.sounds.push(item);
+  }
+  const covers = await getAll('covers');
+  for (const c of covers) {
+    // 背景图可选不进轻备份，避免 JSON 过大；封面进备份
+    if (c.id.startsWith('__bg_')) continue;
+    out.covers[c.id] = await blobToDataURL(c.blob);
+  }
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'wn-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function importBackup(file) {
+  const text = await file.text();
+  let data;
+  try { data = JSON.parse(text); } catch(e) { alert('JSON 解析失败'); return; }
+  if (!confirm('导入备份将清空当前全部数据（音景、封面、设置），确定？')) return;
+  await clearAll('sounds'); await clearAll('files'); await clearAll('covers'); await clearAll('settings');
+  coverURLs.forEach(u => URL.revokeObjectURL(u)); coverURLs.clear();
+  fileURLs.forEach(u => URL.revokeObjectURL(u)); fileURLs.clear();
+  Object.keys(builtinCoverURLs).forEach(k => { URL.revokeObjectURL(builtinCoverURLs[k]); delete builtinCoverURLs[k]; });
+  Object.keys(customThemeBgURLs).forEach(k => { URL.revokeObjectURL(customThemeBgURLs[k]); delete customThemeBgURLs[k]; });
+
+  if (data.settings) await putOne('settings', Object.assign(defaultSettings(), data.settings, { id:1 }));
+  if (Array.isArray(data.sounds)) {
+    for (const s of data.sounds) {
+      const sound = { id:s.id, name:s.name, duration:s.duration||0, order:s.order||0, createdAt:Date.now(), mime:s.mime };
+      if (s.cover) sound.coverBlob = dataURLToBlob(s.cover);
+      await putOne('sounds', sound);
+    }
+  }
+  if (data.covers) {
+    for (const id of Object.keys(data.covers)) {
+      await putOne('covers', { id, blob:dataURLToBlob(data.covers[id]) });
+    }
+  }
+  await loadState();
+  renderGrid(); renderMgr();
+  alert('导入完成。音景已恢复，音频本体需重新导入。');
+}
+
+/* ================= 初始化 ================= */
+async function init() {
+  initDefaultThumbs();
+  await loadState();
+  renderGrid();
+
+  setTimeout(() => {
+    ['white','pink','brown'].forEach(t => {
+      if (!noiseBlobCache.has(t)) generateNoiseBlobSync(t);
+    });
+  }, 600);
+
+  $('btnAdd').onclick = () => { audioTargetId = null; $('fileAudio').click(); };
+  $('mgrAdd').onclick = () => { audioTargetId = null; $('fileAudio').click(); };
+  $('btnManage').onclick = openMgr;
+  $('mgrMask').onclick = closeMgr;
+
+  $('fileAudio').onchange = () => {
+    const files = [...$('fileAudio').files];
+    $('fileAudio').value = '';
+    handleAudioFiles(files);
+  };
+  $('fileCover').onchange = () => {
+    const f = $('fileCover').files[0];
+    $('fileCover').value = '';
+    handleCoverFile(f);
+  };
+  $('fileThemeBg').onchange = () => {
+    const f = $('fileThemeBg').files[0];
+    $('fileThemeBg').value = '';
+    handleThemeBgFile(f);
+  };
+  $('fileBackup').onchange = () => {
+    const f = $('fileBackup').files[0];
+    $('fileBackup').value = '';
+    if (f) importBackup(f);
+  };
+
+  $('immBack').onclick = () => closeImm(false);
+  $('immPlay').onclick = togglePlay;
+  $('immTap').onclick = () => showUI();
+  $('immTimer').onclick = () => { buildTimerSheet(); openSheet('tmMask','tmSheet'); };
+  $('immMix').onclick = () => { buildMixSheet(); openSheet('mixMask','mixSheet'); };
+
+  $('tmMask').onclick = () => closeSheet('tmMask','tmSheet');
+  $('mixMask').onclick = () => closeSheet('mixMask','mixSheet');
+
+  $('btnExport').onclick = exportBackup;
+  $('btnImport').onclick = () => $('fileBackup').click();
+  $('btnClear').onclick = async () => {
+    if (!confirm('清空全部数据？不可恢复。')) return;
+    await clearAll('sounds'); await clearAll('files'); await clearAll('covers'); await clearAll('settings');
+    coverURLs.forEach(u => URL.revokeObjectURL(u)); coverURLs.clear();
+    fileURLs.forEach(u => URL.revokeObjectURL(u)); fileURLs.clear();
+    Object.keys(builtinCoverURLs).forEach(k => { URL.revokeObjectURL(builtinCoverURLs[k]); delete builtinCoverURLs[k]; });
+    Object.keys(customThemeBgURLs).forEach(k => { URL.revokeObjectURL(customThemeBgURLs[k]); delete customThemeBgURLs[k]; });
+    state.sounds = []; state.settings = defaultSettings();
+    await putOne('settings', state.settings);
+    applyTheme();
+    renderGrid(); renderMgr();
+  };
+
+  const logoURL = buildLogoDataURL(512);
+  const ati = document.createElement('link');
+  ati.rel = 'apple-touch-icon';
+  ati.href = logoURL;
+  document.head.appendChild(ati);
+
+  const manifest = {
+    name:'白噪音', short_name:'白噪音', start_url:'.', display:'standalone',
+    background_color:'#160f0a', theme_color:'#f2f0e8',
+    icons:[{ src:logoURL, sizes:'512x512', type:'image/png' }]
+  };
+  const ml = document.createElement('link');
+  ml.rel = 'manifest';
+  ml.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type:'application/json' }));
+  document.head.appendChild(ml);
+
+  const swCode = [
+    "const CACHE='" + SW_VER + "';",
+    "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./']).catch(()=>{})))});",
+    "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
+    "self.addEventListener('fetch',e=>{",
+    "  if(e.request.method!=='GET')return;",
+    "  if(e.request.mode==='navigate'){",
+    "    e.respondWith(fetch(e.request,{cache:'no-store'}).then(res=>{",
+    "      const cl=res.clone();caches.open(CACHE).then(c=>c.put('./',cl));return res;",
+    "    }).catch(()=>caches.match('./')||caches.match(e.request)));",
+    "    return;",
+    "  }",
+    "  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{",
+    "    const cl=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));return res;",
+    "  }).catch(()=>caches.match('./'))));",
+    "});"
+  ].join('\n');
+  if ('serviceWorker' in navigator) {
+    try {
+      const swURL = URL.createObjectURL(new Blob([swCode], { type:'text/javascript' }));
+      navigator.serviceWorker.register(swURL).catch(e => console.warn('SW register failed', e));
+    } catch(e) { console.warn('SW', e); }
+  }
+}
+init();
+</script>
+</body>
+</html>
